@@ -7,10 +7,7 @@ description: 'Deprecated alias. Play work is now part of `deepline-gtm`, and the
 
 ## Quick Start
 
-```bash
-npm install -g deepline
-deepline -h
-```
+Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
 
 `deepline-plays` is a temporary alias kept so existing prompts, scripts, and saved commands keep working. It will be removed.
 

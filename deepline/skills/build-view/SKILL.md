@@ -7,10 +7,7 @@ description: "Share results or keep a recurring report through a view: a fixed U
 
 ## Quick Start
 
-```bash
-npm install -g deepline
-deepline -h
-```
+Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
 
 This is a recipe shortcut. It pre-selects the build-view recipe but the **deepline-gtm governs the entire session**.
 

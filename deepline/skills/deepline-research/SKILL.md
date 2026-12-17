@@ -7,10 +7,7 @@ description: 'Use when the user wants a last30days-style pre-research pass in De
 
 ## Quick Start
 
-```bash
-npm install -g deepline
-deepline -h
-```
+Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
 
 ## CLI resolution
 

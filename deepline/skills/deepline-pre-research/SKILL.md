@@ -7,10 +7,7 @@ description: 'Deprecated alias. This skill was renamed to `deepline-research`. U
 
 ## Quick Start
 
-```bash
-npm install -g deepline
-deepline -h
-```
+Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
 
 This skill was renamed. `deepline-pre-research` is a temporary alias kept so existing prompts, scripts, and saved commands keep working. It will be removed.
 

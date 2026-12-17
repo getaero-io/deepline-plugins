@@ -7,10 +7,7 @@ description: Tinder-style ICP spot check for Claude and Codex. Builds a swipe de
 
 ## Quick Start
 
-```bash
-npm install -g deepline
-deepline -h
-```
+Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
 
 Turn "is this our ICP?" into a few minutes of swiping, or just talking, and make the Play learn from it.
 

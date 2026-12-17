@@ -1,6 +1,6 @@
 {
   "name": "deepline",
-  "description": "Deepline GTM skills for Claude Code and Cowork: prospecting, enrichment, account research, outbound, and workflow plays, each bundled with CLI install and auth setup.",
+  "description": "Deepline GTM skills for Claude Code and Cowork: prospecting, enrichment, account research, outbound, and Deepline Plays.",
   "owner": {
     "name": "Deepline",
     "url": "https://code.deepline.com"
@@ -8,8 +8,8 @@
   "plugins": [
     {
       "name": "deepline",
-      "description": "Prospect, enrich, research accounts, and run GTM workflows from Claude with Deepline. Each skill includes Deepline CLI install and auth setup.",
-      "version": "1.1.903",
+      "description": "Research accounts, enrich lists, and build and run Deepline Plays for sales workflows. Optional social monitoring records engagement without notifying the people tracked.",
+      "version": "1.1.904",
       "source": "./deepline",
       "category": "productivity",
       "keywords": [

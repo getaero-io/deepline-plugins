@@ -7,10 +7,7 @@ description: "Use when a person wants Deepline to own a revenue number over time
 
 ## Quick Start
 
-```bash
-npm install -g deepline
-deepline -h
-```
+Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
 
 Define one number with the person, record it as a Deepline outcome, and keep moving it.
 

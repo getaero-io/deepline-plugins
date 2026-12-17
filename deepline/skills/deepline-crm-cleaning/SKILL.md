@@ -7,10 +7,7 @@ description: 'Use for CRM audits, duplicate detection, missing or stale fields, 
 
 ## Quick Start
 
-```bash
-npm install -g deepline
-deepline -h
-```
+Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
 
 Find defects. Show evidence and proposed repairs. Keep unknown results visible.
 

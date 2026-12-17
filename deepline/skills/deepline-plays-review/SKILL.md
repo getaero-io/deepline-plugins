@@ -7,10 +7,7 @@ description: 'Use this skill when a human needs to review a Deepline Play result
 
 ## Quick Start
 
-```bash
-npm install -g deepline
-deepline -h
-```
+Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
 
 ## CLI resolution
 

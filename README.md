@@ -2,13 +2,22 @@
 
 Deepline adds GTM skills to Claude Cowork and Claude Code. Use them to build prospect lists, enrich CSVs, research accounts, write outbound, and run Deepline workflows from Claude.
 
-The plugin is a skills bundle: it runs no local code at install. Each skill includes the Deepline CLI setup commands, and the CLI talks to your Deepline workspace. Start with `/deepline-quickstart`; `/deepline-gtm` covers most prospecting, enrichment, and Play work.
+The plugin is a skills bundle: it runs no local code at install. The CLI connects to your Deepline workspace. Start with `/deepline-quickstart`; `/deepline-gtm` covers most prospecting, enrichment, and Play work.
+
+Use `/deepline-engine` to turn a business process into a Deepline Play. You define the steps and when a record moves between them. Review the workflow before approving publication or a test run.
 
 ## Personal emails, phone numbers and opt-out requests
 
-Contact details can come from a list you supply, a connected CRM, or the enrichment providers used by your workflow. For example, ContactOut can return personal email addresses and phone numbers. Audience workflows can also receive hashed email addresses from LimaData and Aviato. A hash can still match a person to an ad account. Finding an identifier does not establish consent to use it.
+Contact details can come from a list you supply, a connected CRM, or the enrichment providers used by your workflow. For example, ContactOut can return personal email addresses and phone numbers. Claude’s Ads Audiences skill uses email hashes from your own customer list for Google and Meta uploads. A hash can still match a person to an ad account. Finding an identifier does not establish consent to use it.
+
+Deepline processes your contact lists on your behalf under our customer agreement.
+You’re responsible for establishing a legal basis for each use and obtaining any required consent.
 
 To opt out of a campaign or audience, ask the organization using your data to suppress your record and remove it from its lists. For questions or removal requests about data Deepline handles, email [team@deepline.com](mailto:team@deepline.com) and see the [Deepline privacy policy](https://deepline.com/privacy). To remove a record at its source, contact the provider separately, for example through [ContactOut’s opt-out form](https://contactout.com/optout). A request to one organization may leave copies held by others.
+
+## Monitoring and notice
+
+If you enable social monitoring, Deepline can record who engaged with posts or viewed a profile, store those events in your workspace and send a summary to Slack. The workflow does not notify the people it tracks. Before enabling it, check that you have permission and have given any required notice.
 
 ## Install In Claude Cowork
 
@@ -49,14 +58,7 @@ Selecting a folder lets Deepline persist auth in that workspace, so future Cowor
 
 ![Deepline quickstart running in Cowork](assets/cowork-quickstart.png)
 
-If the CLI is not installed yet, have Claude follow https://code.deepline.com/INSTALL.md so it selects the command for the local npm version. For manual recovery on npm older than 11.16, run:
-
-```bash
-npm install -g deepline@latest
-# Fallback for secure sandboxes: mkdir -p "$HOME/.local" && npm config set prefix "$HOME/.local" && export PATH="$HOME/.local/bin:$PATH" && npm install -g deepline@latest --registry https://code.deepline.com/api/v2/npm/
-deepline setup --json
-deepline auth wait --timeout 120 # only if you approved in the browser after setup returned; no-op if already connected
-```
+If the CLI is missing, follow the [Deepline installation guide](https://code.deepline.com/INSTALL.md).
 
 Team and Enterprise plans: your organization owner may need to enable Cowork for the workspace. They may also need to allow internet access for all domains, or add the domains you use, in Cowork's network settings. See [Use Claude Cowork on Team and Enterprise plans](https://support.claude.com/en/articles/13455879-use-claude-cowork-on-team-and-enterprise-plans).
 
@@ -76,14 +78,7 @@ Then try:
 /deepline-quickstart
 ```
 
-If the CLI is not installed yet, have Claude follow https://code.deepline.com/INSTALL.md so it selects the command for the local npm version. For manual recovery on npm older than 11.16, run:
-
-```bash
-npm install -g deepline@latest
-# Fallback for secure sandboxes: mkdir -p "$HOME/.local" && npm config set prefix "$HOME/.local" && export PATH="$HOME/.local/bin:$PATH" && npm install -g deepline@latest --registry https://code.deepline.com/api/v2/npm/
-deepline setup --json
-deepline auth wait --timeout 120 # only if you approved in the browser after setup returned; no-op if already connected
-```
+If the CLI is missing, follow the [Deepline installation guide](https://code.deepline.com/INSTALL.md).
 
 ## Auth
 

@@ -7,10 +7,7 @@ description: Set up a daily Deepline workflow that monitors X and LinkedIn for q
 
 ## Quick Start
 
-```bash
-npm install -g deepline
-deepline -h
-```
+Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
 
 Build a production social signal monitor on Deepline in one sitting. You (the agent) write and run everything; the person answers a few questions, approves spend, and spot-checks results.
 

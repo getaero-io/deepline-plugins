@@ -7,10 +7,7 @@ description: "Find companies backed by a specific investor or accelerator, then 
 
 ## Quick Start
 
-```bash
-npm install -g deepline
-deepline -h
-```
+Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
 
 This is a recipe shortcut. It pre-selects the portfolio-prospecting recipe but the **deepline-gtm governs the entire session**.
 

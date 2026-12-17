@@ -7,10 +7,7 @@ description: "Use when finding real role-holders at known company domains from a
 
 ## Quick Start
 
-```bash
-npm install -g deepline
-deepline -h
-```
+Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
 
 This is a recipe shortcut. It pre-selects the find-qualified-titles recipe but the **deepline-gtm governs the entire session**.
 

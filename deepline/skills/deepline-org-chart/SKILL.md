@@ -7,10 +7,7 @@ description: "Build an interactive account org chart, leadership map, buying com
 
 ## Quick Start
 
-```bash
-npm install -g deepline
-deepline -h
-```
+Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
 
 This is a recipe shortcut. It pre-selects the deepline-org-chart recipe but the **deepline-gtm governs the entire session**.
 

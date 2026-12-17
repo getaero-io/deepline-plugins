@@ -8,10 +8,7 @@ disable-model-invocation: true
 
 ## Quick Start
 
-```bash
-npm install -g deepline
-deepline -h
-```
+Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
 
 Use a one-question-at-a-time interview to turn an unclear GTM need into a
 specific, executable Deepline plan. This skill adapts the `grilling` interview
