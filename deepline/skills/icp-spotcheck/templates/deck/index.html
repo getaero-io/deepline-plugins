@@ -338,7 +338,6 @@ function browserDictation(){
 }
 const $ = (id) => document.getElementById(id);
 let cards = [], verdicts = {}, reasons = {}, history = [], db = null, pending = null, finished = false;
-const KIND = {engagement:"Engaged with a post", brand_mention:"Mentioned your brand", competitor_complaint:"Competitor complaint", problem_question:"Asked about a problem we solve", profile_view:"Viewed a profile"};
 const PLATFORM = {linkedin:"LinkedIn", x:"X", twitter:"X"};
 
 function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }

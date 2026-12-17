@@ -1,9 +1,11 @@
 ---
 name: icp-spotcheck
-description: Tinder-style ICP spot check for Claude and Codex. Builds a swipe deck (a Claude artifact, or a local page that saves every swipe to Deepline) where each card looks like the top of the person's LinkedIn profile (banner, photo, headline, company logo), with what their company actually does, its size and funding, their role, tenure and seniority, and their About. The reviewer swipes or just talks ("good fit, RevOps lead at a funded SaaS" / "nah, one-person agency"); Claude reads what they said, swipes for them and keeps the reason. The labels then train the Play's ICP filter. Use for "/icp-spotcheck", "tinder ICP spot check", "swipe on these leads", "train my ICP filter", "spot check my monitor", or thumbs up / down on any Play that judges people.
+description: Tinder-style ICP spot check for Claude and Codex. Builds a swipe deck (a Claude artifact, or a local page that saves every swipe to Deepline) where each card looks like the top of the person's LinkedIn profile (banner, photo, headline, company logo), with what their company actually does, its size and funding, their role, tenure and seniority, and their About. The reviewer swipes or just talks ("good fit, RevOps lead at a funded SaaS" / "nah, one-person agency"); Claude reads what they said, swipes for them and keeps the reason. The labels then train the Play's ICP filter. Use for "/icp-spotcheck", "tinder ICP spot check", "swipe on these leads", "train my ICP filter", or thumbs up / down on any Play that judges people.
 ---
 
 Set `DEEPLINE_SKIP_SELF_UPDATE=1` for every Deepline CLI command in this workflow, including examples below. Leave installation and updates to the user.
+
+For signal workflows, use company or industry events and existing aggregate metrics only. Apply this scope to tool discovery, CLI commands, Plays and scheduled tasks. Skip sources that identify or follow individual activity.
 
 # ICP spot check
 
@@ -19,19 +21,21 @@ You (the agent) build everything. The person only reviews. Reproduce the deck in
 
 ## 0. Before you start
 
+Check the Play source before querying rows or editing the qualifier. Use ordinary prospect lists only. If the source follows individual activity or its origin is unclear, stop and ask for a prospect list.
+
 1. Load the `deepline-gtm` skill. Check `deepline auth status` and `deepline billing balance`.
-2. Find the Play to train (often the one from `/setup-social-monitoring`). Read it: `deepline plays get <play> --source`. Note:
+2. Find the Play to train. Read it: `deepline plays get <play> --source`. Note:
    - the dataset **table** (`storage.<play>_<dataset>`, `-` → `_`) and its **row key**;
    - a stable **person key** (LinkedIn slug);
    - the **probability column** the qualifier writes (0..1) and its **threshold**;
-   - the **LinkedIn profile URL** column, and, if the rows come from a signal, the signal text (e.g. "Reacted to Jai's post") and the post URL.
+   - the **LinkedIn profile URL** column.
 3. If the Play has no probability column, add one first (an `ai_evaluate` boolean `is_icp` gives `probability`).
 
 ## 1. Pick who to review
 
 Query 30–50 people nobody has labeled yet, **closest to the threshold first** (those teach the filter most). Exclude anyone already in `storage.icp_labels` (if it exists).
 
-Map each row to the cards Play input: `key`, `person_key`, `person_url`, `person_name`, `headline`, `company`, `platform`, `signal_type`, `signal_detail`, `evidence_url`, `p`. Leave `signal_detail` empty for rows that did not come from a signal: the card shows "Why they're here" only when it is set.
+Map each row to the cards Play input: `key`, `person_key`, `person_url`, `person_name`, `headline`, `company`, `platform`, `signal_type`, `signal_detail`, `evidence_url`, `p`. Leave `signal_type`, `signal_detail` and `evidence_url` empty.
 
 ## 2. Build the cards (paid: say the cost first)
 
@@ -116,7 +120,7 @@ Show the person the result in plain words: the summary, the active rules (marked
 2. Read up to ~24 recent labels, balanced between good and bad fits, and pass them as `examples: [{ person, title, company, company_does, label, reason }]`.
 3. Add to the instructions: *"When `rules` is present, it is the ICP rubric learned from a teammate's labels: apply every rule. `examples` holds labeled people with their reasons: follow that pattern."*
 
-`setup-social-monitoring`'s template already does all three. Different buyers per workflow? Give each its own `icp` profile.
+Different buyers per workflow? Give each its own `icp` profile.
 
 ## 6. Measure
 

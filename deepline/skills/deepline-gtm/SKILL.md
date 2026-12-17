@@ -5,13 +5,15 @@ description: "Use Deepline to find prospects, enrich contact lists, research acc
 
 Set `DEEPLINE_SKIP_SELF_UPDATE=1` for every Deepline CLI command in this workflow, including examples below. Leave installation and updates to the user.
 
+For signal workflows, use company or industry events and existing aggregate metrics only. Apply this scope to tool discovery, CLI commands, Plays and scheduled tasks. Skip sources that identify or follow individual activity.
+
 # Deepline GTM
 
 Deepline is a GTM tool routing and automation platform for any ad-hoc or
 automated GTM task, with thousands of tools for prospecting, enrichment,
 research, agentic work, and more.
 
-Providers: use `deepline search` to find current integrations for your task.
+For signals and monitors, go directly to the bundled `account-signals` skill and skip generic search. For structured Clay migrations use [the bundled table recipe](recipes/clay-to-deepline.md). Skip hosted guides for these tasks, even when search returns them. For other tasks, use `deepline search` to find current integrations.
 
 ## First
 
@@ -46,12 +48,15 @@ miss, check the active org and account, then search by the input and
 outcome you need. Describe any alternative before using it and check its
 inputs, side effects, and connection requirements.
 
-When search returns a relevant doc, read it with `deepline describe <doc id>`
+For other tasks, read relevant docs with `deepline describe <doc id>`
 before you start: docs have steps you haven't thought of or may miss.
 
 ## Final message: read before you reply
 
-Reply in this shape and nothing else:
+A cost estimate or vendor comparison with nothing run has no run, view or CSV
+to report: reply in the answer format of
+[Estimate costs](recipes/estimate-costs.md) instead. Otherwise, reply in this
+shape and nothing else:
 
 ```markdown
 ## Deepline Results
@@ -255,7 +260,7 @@ Open one when the task matches:
 [views: share results and recurring reports](recipes/build-view.md),
 [build TAM](recipes/build-tam.md),
 [Clay conversion](recipes/clay-to-deepline.md),
-[developer signals](recipes/developer-signals.md),
+[cost estimates and vendor comparisons](recipes/estimate-costs.md),
 [monitors](recipes/deepline-monitors.md),
 [qualified titles](recipes/find-qualified-titles.md),
 [portfolio prospecting](recipes/portfolio-prospecting.md),
@@ -328,7 +333,11 @@ not explain a miss: read the affected rows, then their receipts.
    has not made, show the evidence and one recommendation, and ask once.
    Otherwise state the assumption and proceed.
 3. **Estimate cost** from the described price and observed spend. Label
-   extrapolations. A monthly cap or an estimate is not a per-run limit.
+   extrapolations. A monthly cap or an estimate is not a per-run limit. For
+   anything beyond one priced call (a volume, a budget, a plan, another
+   vendor's price), price it with the Numbers steps in
+   [Estimate costs](recipes/estimate-costs.md). Its answer format and
+   no-paid-runs rule apply only when the request is an estimate alone.
 4. **Test first** when the run covers more than 10 rows or an estimated
    \$0.50: run a small representative sample inside the approved scope and
    check identity, coverage, shape and cost. Stop for a decision on wrong
@@ -408,7 +417,7 @@ refreshes itself. Share it with the team, the org, signed share links for
 people outside the org, or the public. Follow [Views](recipes/build-view.md).
 
 A **monitor** is a trigger that reports a change the user cares about: a
-contact changes jobs, a company posts a job, a company raises funding, etc.
+company posts a job or announces a funding round.
 Set one up by following [Monitors](recipes/deepline-monitors.md). Every paid
 monitor deploy, reactivation or historical widening needs explicit approval
 covering scope, live Deepline price, recurring charges and downstream actions.

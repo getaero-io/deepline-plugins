@@ -4,74 +4,85 @@
     "SKILL.md": {
       "kind": "entrypoint",
       "title": "GTM Meta Skill",
-      "tags": ["gtm", "router"],
+      "tags": [
+        "gtm",
+        "router"
+      ],
       "providers": []
     },
     "writing-outreach.md": {
       "kind": "guide",
       "title": "Writing Outreach",
-      "tags": ["qualification", "email", "outreach"],
+      "tags": [
+        "qualification",
+        "email",
+        "outreach"
+      ],
       "providers": []
     },
     "references/clay-action-mappings.md": {
       "kind": "reference",
       "title": "Clay Action Mappings",
-      "tags": ["reference", "clay"],
+      "tags": [
+        "reference",
+        "clay"
+      ],
       "providers": []
     },
     "references/run-events.md": {
       "kind": "reference",
       "title": "Run Logs and Events",
-      "tags": ["cli", "logs", "debugging"],
-      "providers": []
-    },
-    "references/website-visitor-monitors.md": {
-      "kind": "reference",
-      "title": "Website Visitor Monitors",
-      "tags": ["reference", "monitors", "website-visitors", "destination"],
-      "providers": ["rb2b", "snitcher", "vector"]
-    },
-    "references/monitor-contract-reference.md": {
-      "kind": "reference",
-      "title": "Monitor Contract Reference",
-      "tags": ["reference", "monitors"],
+      "tags": [
+        "cli",
+        "logs",
+        "debugging"
+      ],
       "providers": []
     },
     "references/monitor-operations.md": {
       "kind": "reference",
       "title": "Monitor Operations",
-      "tags": ["reference", "monitors"],
+      "tags": [
+        "reference",
+        "monitors"
+      ],
       "providers": []
     },
-    "references/industry-radars.md": {
-      "kind": "reference",
-      "title": "Industry Radars",
-      "tags": ["reference", "monitors"],
-      "providers": []
-    },
-    "recipes/developer-signals.md": {
+    "recipes/estimate-costs.md": {
       "kind": "specialized-workflow",
-      "title": "Developer Signals",
+      "title": "Estimate Costs",
       "tags": [
         "recipe",
-        "developer",
-        "intent",
-        "github",
-        "identity-resolution",
-        "account-scoring"
+        "pricing",
+        "cost",
+        "estimate",
+        "comparison"
       ],
       "providers": []
     },
     "recipes/build-view.md": {
       "kind": "specialized-workflow",
       "title": "Build and Share a View",
-      "tags": ["recipe", "views", "sharing", "report", "dashboard", "html"],
+      "tags": [
+        "recipe",
+        "views",
+        "sharing",
+        "report",
+        "dashboard",
+        "html"
+      ],
       "providers": []
     },
     "references/play-diagram-quality.md": {
       "kind": "reference",
       "title": "Writing Inspectable Plays",
-      "tags": ["plays", "authoring", "diagram", "quality", "validation"],
+      "tags": [
+        "plays",
+        "authoring",
+        "diagram",
+        "quality",
+        "validation"
+      ],
       "providers": []
     }
   },
@@ -79,13 +90,17 @@
     "references/": {
       "kind": "reference",
       "title": "Reference",
-      "tags": ["reference"],
+      "tags": [
+        "reference"
+      ],
       "providers": []
     },
     "recipes/": {
       "kind": "specialized-workflow",
       "title": "Recipe",
-      "tags": ["recipe"],
+      "tags": [
+        "recipe"
+      ],
       "providers": []
     }
   },

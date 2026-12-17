@@ -14,9 +14,9 @@ Use `/deepline-engine` to turn a business process into a Deepline Play. You defi
 
 **Opt-out.** If you appear in Deepline results, email [team@deepline.com](mailto:team@deepline.com) to request removal. For a customer’s list or campaign, contact that organization directly. To remove a record at its source, contact the provider, for example through [ContactOut’s opt-out form](https://contactout.com/optout). See our [privacy policy](https://deepline.com/privacy).
 
-## Social signals
+## Account signals
 
-When enabled, social signals can record who engages with posts on X or LinkedIn or views a connected LinkedIn profile. Deepline saves these events in your workspace and can send your team a Slack digest. **Deepline does not notify the people whose activity it records.** Before enabling signals, confirm you have permission and have given any required notice.
+Use `/account-signals` to follow job openings, funding rounds and company news across a list of accounts. Review changes with sources or schedule a daily Slack digest for your team. Social and developer trends use existing account or industry totals.
 
 ## Ad audiences
 

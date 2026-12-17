@@ -8,8 +8,8 @@
   "plugins": [
     {
       "name": "deepline",
-      "description": "Find prospects, enrich contacts, research accounts and automate GTM workflows. Track social signals like post engagement and LinkedIn profile views in a daily Slack digest.",
-      "version": "1.1.905",
+      "description": "Find prospects, enrich contacts, research accounts and automate GTM workflows. Follow account signals like hiring, funding and company news in a daily Slack digest.",
+      "version": "1.1.906",
       "source": "./deepline",
       "category": "productivity",
       "keywords": [
