@@ -3,11 +3,13 @@ name: build-tam
 description: "Build a Total Addressable Market list: size the audience, source companies from ICP filters, then find contacts at those companies at scale."
 ---
 
+Set `DEEPLINE_SKIP_SELF_UPDATE=1` for every Deepline CLI command in this workflow, including examples below. Leave installation and updates to the user.
+
 # Build a TAM List
 
 ## Quick Start
 
-Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
+Check `deepline -h`. If the CLI is missing or out of date, send the user the [Deepline installation guide](https://code.deepline.com/INSTALL.md). Resume after they confirm setup.
 
 This is a recipe shortcut. It pre-selects the build-tam recipe but the **deepline-gtm governs the entire session**.
 

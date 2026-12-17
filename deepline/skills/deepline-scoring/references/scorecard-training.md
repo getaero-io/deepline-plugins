@@ -18,7 +18,8 @@ Use `lift` unless the customer specifically asks for a propensity model. The CLI
 ## Pipeline
 
 ```bash
-V=.venv/bin/python   # uv venv .venv && uv pip install pandas scikit-learn pydantic pyyaml
+# Use an existing environment with the packages in scripts/requirements-scorecard.txt. Stop if any are missing.
+V=.venv/bin/python
 # 1. accounts: domain,status,known_at,scored_at,... (HubSpot helper or your own CSV)
 cli-sh $V scripts/hubspot_accounts.py --output accounts.csv --universe-sample 300
 # 2. sources: website pages + job openings per domain (paid; resumable; receipts per domain)

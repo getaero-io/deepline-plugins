@@ -1,15 +1,17 @@
 ---
 name: setup-social-monitoring
-description: Set up a daily Deepline workflow that monitors X and LinkedIn for qualified ICP buyers who engage with your content, view your LinkedIn profile, mention your brand, complain about a competitor, or ask about a problem you solve. Writes and schedules the Play, deploys the engagement monitors, posts a Slack digest, and hands off to icp-spotcheck to train the ICP filter. Use for "/setup-social-monitoring", "monitor social for ICP", "social listening", "track who engages with my posts", "find people complaining about my competitor", or "brand mention alerts".
+description: Set up daily social signals for engagement on X and LinkedIn, profile views, brand mentions and buying intent. Save events, score potential buyers and send a Slack digest. Use for social listening, post engagement and brand alerts.
 ---
 
-# /setup-social-monitoring
+Set `DEEPLINE_SKIP_SELF_UPDATE=1` for every Deepline CLI command in this workflow, including examples below. Leave installation and updates to the user.
+
+# Social signals
 
 ## Quick Start
 
-Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
+Check `deepline -h`. If the CLI is missing or out of date, send the user the [Deepline installation guide](https://code.deepline.com/INSTALL.md). Resume after they confirm setup.
 
-Build a production social signal monitor on Deepline in one sitting. You (the agent) write and run everything; the person answers a few questions, approves spend, and spot-checks results.
+For social signals, include what gets saved and who receives it in the setup and cost approval. Deepline does not notify the people whose activity it records. Use that same approval to confirm permission and any required notice before collection, including a test or backfill.
 
 **Outcome:** a daily Play (`social-signals-monitor`) that lands every signal in `storage.social_signals_monitor_signals`, judges ICP fit, and posts a Slack digest. Then a swipe deck to train it.
 
@@ -35,7 +37,7 @@ Collect, in the person's words:
 
 Propose search queries yourself from their answers, show them, and adjust once. Keep X queries to quoted phrases with intent words (`recommend`, `anyone use`, `alternative`, `switching`), plus `-filter:retweets lang:en`.
 
-## 2. Turn on the engagement monitors (paid per finding: get approval)
+## 2. Enable engagement signals (paid per finding: get approval)
 
 Engagement comes from Deepline's native monitors, which stream into the warehouse:
 

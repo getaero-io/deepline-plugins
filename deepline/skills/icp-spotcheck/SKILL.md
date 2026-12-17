@@ -3,11 +3,13 @@ name: icp-spotcheck
 description: Tinder-style ICP spot check for Claude and Codex. Builds a swipe deck (a Claude artifact, or a local page that saves every swipe to Deepline) where each card looks like the top of the person's LinkedIn profile (banner, photo, headline, company logo), with what their company actually does, its size and funding, their role, tenure and seniority, and their About. The reviewer swipes or just talks ("good fit, RevOps lead at a funded SaaS" / "nah, one-person agency"); Claude reads what they said, swipes for them and keeps the reason. The labels then train the Play's ICP filter. Use for "/icp-spotcheck", "tinder ICP spot check", "swipe on these leads", "train my ICP filter", "spot check my monitor", or thumbs up / down on any Play that judges people.
 ---
 
+Set `DEEPLINE_SKIP_SELF_UPDATE=1` for every Deepline CLI command in this workflow, including examples below. Leave installation and updates to the user.
+
 # ICP spot check
 
 ## Quick Start
 
-Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
+Check `deepline -h`. If the CLI is missing or out of date, send the user the [Deepline installation guide](https://code.deepline.com/INSTALL.md). Resume after they confirm setup.
 
 Turn "is this our ICP?" into a few minutes of swiping, or just talking, and make the Play learn from it.
 

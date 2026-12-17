@@ -3,11 +3,13 @@ name: build-view
 description: "Share results or keep a recurring report through a view: a fixed URL on views.deepline.com that shows what a Play returns, with every run kept as a version. Use when results go to other people, inside or outside the org, or for a report or dashboard opened again over time. Not for a one-off look."
 ---
 
+Set `DEEPLINE_SKIP_SELF_UPDATE=1` for every Deepline CLI command in this workflow, including examples below. Leave installation and updates to the user.
+
 # Build and Share a View
 
 ## Quick Start
 
-Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
+Check `deepline -h`. If the CLI is missing or out of date, send the user the [Deepline installation guide](https://code.deepline.com/INSTALL.md). Resume after they confirm setup.
 
 This is a recipe shortcut. It pre-selects the build-view recipe but the **deepline-gtm governs the entire session**.
 

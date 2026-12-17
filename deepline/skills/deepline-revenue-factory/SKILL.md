@@ -3,15 +3,17 @@ name: deepline-revenue-factory
 description: "Use when a person wants Deepline to own a revenue number over time: define it with them, publish it as an outcome, then report on it and move it. Triggers on 'set up my revenue factory', 'own reply rate for us', 'keep improving this play', 'check in on this every week', or any request to create an outcome or run a recurring review. Skip one-off list, enrichment or research jobs (use deepline-gtm), a single analytics question (use deepline-analytics), state machine Plays (use deepline-engine), and a failing Play with no number attached (use deepline-triage)."
 ---
 
+Set `DEEPLINE_SKIP_SELF_UPDATE=1` for every Deepline CLI command in this workflow, including examples below. Leave installation and updates to the user.
+
 # Deepline Revenue Factory
 
 ## Quick Start
 
-Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
+Check `deepline -h`. If the CLI is missing or out of date, send the user the [Deepline installation guide](https://code.deepline.com/INSTALL.md). Resume after they confirm setup.
 
 Define one number with the person, record it as a Deepline outcome, and keep moving it.
 
-Use `deepline` (if missing, follow `https://code.deepline.com/INSTALL.md`) and one agent name for yourself wherever a command takes `--as`. Each command's `--help` has its flags.
+Use `deepline` and one agent name for yourself wherever a command takes `--as`. Each command's `--help` has its flags.
 
 Read [Core](references/core.md) first. Its "How you write" covers every message, here and in Slack.
 

@@ -8,8 +8,8 @@
   "plugins": [
     {
       "name": "deepline",
-      "description": "Research accounts, enrich lists, and build and run Deepline Plays for sales workflows. Optional social monitoring records engagement without notifying the people tracked.",
-      "version": "1.1.904",
+      "description": "Find prospects, enrich contacts, research accounts and automate GTM workflows. Track social signals like post engagement and LinkedIn profile views in a daily Slack digest.",
+      "version": "1.1.905",
       "source": "./deepline",
       "category": "productivity",
       "keywords": [

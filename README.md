@@ -6,18 +6,25 @@ The plugin is a skills bundle: it runs no local code at install. The CLI connect
 
 Use `/deepline-engine` to turn a business process into a Deepline Play. You define the steps and when a record moves between them. Review the workflow before approving publication or a test run.
 
-## Personal emails, phone numbers and opt-out requests
+## Contact data, legal basis and opt-out
 
-Contact details can come from a list you supply, a connected CRM, or the enrichment providers used by your workflow. For example, ContactOut can return personal email addresses and phone numbers. Claude’s Ads Audiences skill uses email hashes from your own customer list for Google and Meta uploads. A hash can still match a person to an ad account. Finding an identifier does not establish consent to use it.
+**Sources.** Deepline uses lists you upload, records from your connected CRM and results from providers such as Hunter, Findymail and ContactOut. Results can include names, employers, job titles, work emails and direct dials. ContactOut can also return personal email addresses and phone numbers.
 
-Deepline processes your contact lists on your behalf under our customer agreement.
-You’re responsible for establishing a legal basis for each use and obtaining any required consent.
+**Legal basis for customer workflows.** Under our [customer agreement](https://deepline.com/terms), Deepline processes contacts on your instructions and saves enrichment results in your workspace so you can review and use them. You determine the legal basis for using those contacts and must obtain any required consent. Our [acceptable use policy](https://deepline.com/aup) also requires you to follow each provider’s terms.
 
-To opt out of a campaign or audience, ask the organization using your data to suppress your record and remove it from its lists. For questions or removal requests about data Deepline handles, email [team@deepline.com](mailto:team@deepline.com) and see the [Deepline privacy policy](https://deepline.com/privacy). To remove a record at its source, contact the provider separately, for example through [ContactOut’s opt-out form](https://contactout.com/optout). A request to one organization may leave copies held by others.
+**Opt-out.** If you appear in Deepline results, email [team@deepline.com](mailto:team@deepline.com) to request removal. For a customer’s list or campaign, contact that organization directly. To remove a record at its source, contact the provider, for example through [ContactOut’s opt-out form](https://contactout.com/optout). See our [privacy policy](https://deepline.com/privacy).
 
-## Monitoring and notice
+## Social signals
 
-If you enable social monitoring, Deepline can record who engaged with posts or viewed a profile, store those events in your workspace and send a summary to Slack. The workflow does not notify the people it tracks. Before enabling it, check that you have permission and have given any required notice.
+When enabled, social signals can record who engages with posts on X or LinkedIn or views a connected LinkedIn profile. Deepline saves these events in your workspace and can send your team a Slack digest. **Deepline does not notify the people whose activity it records.** Before enabling signals, confirm you have permission and have given any required notice.
+
+## Ad audiences
+
+Claude’s Ads Audiences skill uses email hashes from your own customer records for Google and Meta uploads. A hash can still match a person to an ad account. Confirm permissions and platform terms before uploading.
+
+## CLI setup
+
+If the CLI is missing or out of date, use the [Deepline installation guide](https://code.deepline.com/INSTALL.md) yourself before continuing.
 
 ## Install In Claude Cowork
 
@@ -58,8 +65,6 @@ Selecting a folder lets Deepline persist auth in that workspace, so future Cowor
 
 ![Deepline quickstart running in Cowork](assets/cowork-quickstart.png)
 
-If the CLI is missing, follow the [Deepline installation guide](https://code.deepline.com/INSTALL.md).
-
 Team and Enterprise plans: your organization owner may need to enable Cowork for the workspace. They may also need to allow internet access for all domains, or add the domains you use, in Cowork's network settings. See [Use Claude Cowork on Team and Enterprise plans](https://support.claude.com/en/articles/13455879-use-claude-cowork-on-team-and-enterprise-plans).
 
 ## Install In Claude Code
@@ -77,8 +82,6 @@ Then try:
 ```text
 /deepline-quickstart
 ```
-
-If the CLI is missing, follow the [Deepline installation guide](https://code.deepline.com/INSTALL.md).
 
 ## Auth
 

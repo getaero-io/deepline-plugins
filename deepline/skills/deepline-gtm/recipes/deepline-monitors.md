@@ -5,6 +5,8 @@ description: 'Deepline Monitors are provider event feeds (job posts, email repli
 
 # Deepline Monitors
 
+For social signals, include what gets saved and who receives it in the setup and cost approval. Deepline does not notify the people whose activity it records. Use that same approval to confirm permission and any required notice before collection, including a test or backfill.
+
 Monitors are **Deepline-native signal feeds**. The customer launch
 includes Company Radar, Contact Radar and Industry Radar (see
 [Industry radars](#industry-radars)). A monitor provisions a Deepline-managed

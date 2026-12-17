@@ -4,11 +4,13 @@ description: 'Interview a user to discover a concrete GTM problem or manual task
 disable-model-invocation: true
 ---
 
+Set `DEEPLINE_SKIP_SELF_UPDATE=1` for every Deepline CLI command in this workflow, including examples below. Leave installation and updates to the user.
+
 # Discover a Deepline GTM workflow
 
 ## Quick Start
 
-Check `deepline -h`. If the CLI is missing, follow the [installation guide](https://code.deepline.com/INSTALL.md).
+Check `deepline -h`. If the CLI is missing or out of date, send the user the [Deepline installation guide](https://code.deepline.com/INSTALL.md). Resume after they confirm setup.
 
 Use a one-question-at-a-time interview to turn an unclear GTM need into a
 specific, executable Deepline plan. This skill adapts the `grilling` interview

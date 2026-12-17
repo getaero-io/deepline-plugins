@@ -3,6 +3,8 @@ name: deepline-gtm
 description: "Use Deepline to find prospects, enrich contact lists, research accounts, write outreach, and automate go-to-market workflows."
 ---
 
+Set `DEEPLINE_SKIP_SELF_UPDATE=1` for every Deepline CLI command in this workflow, including examples below. Leave installation and updates to the user.
+
 # Deepline GTM
 
 Deepline is a GTM tool routing and automation platform for any ad-hoc or
@@ -22,8 +24,7 @@ deepline billing balance && deepline search "<input you have -> result you need>
 ```
 
 to get the current balance and the relevant tools with their prices. If
-`deepline` is not found, install it by following
-https://code.deepline.com/INSTALL.md. If search fails, follow the printed
+`deepline` is not found, send the user the [Deepline installation guide](https://code.deepline.com/INSTALL.md). Resume after they confirm setup. If search fails, follow the printed
 instructions.
 
 For a multi-step task, identify the first capability you need and search for
@@ -38,7 +39,7 @@ Search and help are how you learn Deepline. Search finds what to run;
 outputs and cost, with `--verbose` for field-level detail. Read a command's
 help before you first use it. `deepline --help` lists every command. If a
 command rejects an option named here, such as `unknown option '--max-usd'`, the
-installed CLI is older than these instructions: run `deepline update`, then retry.
+installed CLI may be out of date. If so, send the user the [Deepline installation guide](https://code.deepline.com/INSTALL.md). Resume after they confirm setup.
 
 When you have a tool ID, use `deepline tools describe <tool-id>`. On an exact
 miss, check the active org and account, then search by the input and
