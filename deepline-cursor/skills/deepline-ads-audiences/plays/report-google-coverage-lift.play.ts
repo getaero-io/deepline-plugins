@@ -1,4 +1,8 @@
-import deepline from 'deepline';
+/** @mermaid
+ * flowchart TD
+ *   reportRows["Build coverage lift"] --> result["Return report google coverage lift result"]
+ */
+import { definePlay } from 'deepline';
 
 type AudienceMetric = {
   key?: string;
@@ -196,8 +200,6 @@ function buildMessage(input: Input, rows: ReportRow[]): string {
 
   lines.push(
     '',
-    'The important takeaway: work-email-only upload was materially underpowered. The cheap LimaData/Aviato hash pass gave the first large jump, and the LinkedIn-refresh + Lima/Aviato variant produced the strongest Google result. Source details did not improve the Google match rate in this test, so I would keep the production default hash-only unless we need those fields for QA.',
-    '',
     `Recommendation: use ${recommendation} for the first campaign test and keep the work-hash-only list as the holdout/baseline comparison.`,
     '',
     'Audience readout:',
@@ -218,41 +220,44 @@ function buildMessage(input: Input, rows: ReportRow[]): string {
   return lines.join('\n');
 }
 
-export const config = {
-  name: 'ads-audience-report-google-coverage-lift',
-  description:
-    'Calculate Google Customer Match coverage lift, estimated matched identifiers, and spend efficiency against a baseline audience.',
-};
+export default definePlay(
+  'ads-audience-report-google-coverage-lift',
+  async (ctx, input: Input) => {
+    if (!input.comparisons.length) {
+      throw new Error('At least one comparison audience is required.');
+    }
 
-export default async function (input: Input) {
-  if (!input.comparisons.length) {
-    throw new Error('At least one comparison audience is required.');
-  }
+    const rows = [
+      buildReportRow(input.baseline, input.baseline),
+      ...input.comparisons.map((audience) =>
+        buildReportRow(input.baseline, audience),
+      ),
+    ];
+    const best = bestRow(rows);
+    const spendTotal = totalSpend(input.spend);
+    // @mermaid-node reportRows type:"dataset" in:"rows" out:"reportRows"
+    const reportRows = await ctx
+      .dataset('coverage_lift', rows)
+      .run({ description: 'Google Ads audience match-rate lift report.' });
 
-  const rows = [
-    buildReportRow(input.baseline, input.baseline),
-    ...input.comparisons.map((audience) =>
-      buildReportRow(input.baseline, audience),
-    ),
-  ];
-  const best = bestRow(rows);
-  const spendTotal = totalSpend(input.spend);
-  const reportRows = await deepline
-    .dataset('coverage_lift', rows)
-    .run({ description: 'Google Ads audience match-rate lift report.' });
-
-  return {
-    account_name: input.account_name,
-    account_id: input.account_id,
-    segment_name: input.segment_name,
-    source_rows: input.source_rows,
-    baseline_match_rate_pct: input.baseline.match_rate_pct,
-    best_audience_label: best.label,
-    best_audience_id: best.audience_id,
-    best_match_rate_pct: best.match_rate_pct,
-    best_delta_points_vs_baseline: best.delta_points_vs_baseline,
-    deepline_spend_usd: spendTotal,
-    report_rows: reportRows,
-    follow_up_message: buildMessage(input, rows),
-  };
-}
+    // @mermaid-node result in:"input.account_name,input.account_id,input.segment_name,input.source_rows,input.baseline.match_rate_pct,best.label,best.audience_id,best.match_rate_pct,best.delta_points_vs_baseline,spendTotal,reportRows,input,rows" out:"$output"
+    return {
+      account_name: input.account_name,
+      account_id: input.account_id,
+      segment_name: input.segment_name,
+      source_rows: input.source_rows,
+      baseline_match_rate_pct: input.baseline.match_rate_pct,
+      best_audience_label: best.label,
+      best_audience_id: best.audience_id,
+      best_match_rate_pct: best.match_rate_pct,
+      best_delta_points_vs_baseline: best.delta_points_vs_baseline,
+      deepline_spend_usd: spendTotal,
+      report_rows: reportRows,
+      follow_up_message: buildMessage(input, rows),
+    };
+  },
+  {
+    description:
+      'Calculate Google Customer Match coverage lift, estimated matched identifiers, and spend efficiency against a baseline audience.',
+  },
+);

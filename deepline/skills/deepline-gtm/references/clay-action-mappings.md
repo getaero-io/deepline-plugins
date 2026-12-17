@@ -12,8 +12,8 @@ historical payloads, prompts, field paths, provider order, and validation
 semantics. They are **not** current callback-based Play examples. Do not paste
 them into a Play.
 Translate a selected recipe using `deepline plays --help`:
-`withColumn(alias, async (row) => ...)`, `deepline.tools.execute` with
-stable `id`, `tool`, typed `input`, and `description`, or `deepline.runPlay` for a
+`withColumn(alias, async (row, ctx) => ...)`, `ctx.tools.execute` with
+stable `id`, `tool`, typed `input`, and `description`, or `ctx.runPlay` for a
 prebuilt. Replace brace interpolation with typed row reads and use declared
 getters rather than assuming historical `.output.body` wrappers still exist.
 
@@ -34,13 +34,13 @@ authorize adding the fallback routes listed here.
 **For every Clay action, the selection order is:**
 
 1. **Native play first** — check if a native Deepline play covers the action (they're stable, multi-provider, and cost-optimized). Current native plays: `name-and-domain-to-email-waterfall`, `company-to-contact`, and `person-to-phone`.
-2. **Search for a dedicated tool** — `deepline search "<input you have -> result you need>" --type tools` before hardcoding any individual provider tool. New tools are added regularly. Examples: `deepline search "person profile -> ICP qualification" --type tools`, `deepline search "email -> validation status" --type tools`, `deepline search "lead list -> leads added to a campaign" --type tools`.
+2. **Search for a dedicated tool** — `deepline search "<input you have -> result you need>"` before hardcoding any individual provider tool. New tools are added regularly. Examples: `deepline search "person profile -> ICP qualification"`, `deepline search "email -> validation status"`, `deepline search "lead list -> leads added to a campaign"`.
 3. **Verify the tool exists** - `deepline describe <tool_id>`. If it errors, the tool doesn't exist yet - use the `deeplineagent` fallback from this doc.
 4. **Use the mapping below as a fallback** — when no native play or dedicated tool exists.
 
 ```bash
 # Standard discovery pattern before writing any play column
-deepline search "<input you have -> result you need>" --type tools     # find current options
+deepline search "<input you have -> result you need>"     # find current options
 deepline describe <candidate_tool_id> # verify it exists + see payload schema
 ```
 
@@ -120,7 +120,7 @@ For work history and posts, use an authorized source or a user-provided export. 
 
 ### `lookup-company-in-other-table` / `lookup-multiple-rows-in-other-table`
 
-Export the linked Clay table to a local CSV first (`clay_fetch_records.sh` schema mode). Then join with `run_javascript`:
+Use an authorized CSV export of the linked Clay table. Then join with `run_javascript`:
 
 ```javascript
 // $WORKDIR/join_company.js
@@ -167,7 +167,7 @@ The entire Clay waterfall group collapses to one native play. The play owns its 
 
 ```
 
-**Alternative individual providers** (use `deepline search "name and company domain -> work email" --type tools` to see current list):
+**Alternative individual providers** (use `deepline search "name and company domain -> work email"` to see current list):
 
 - `icypeas_email_search` — 700M+ profiles, strong LinkedIn coverage; useful as a step if native play misses
 - Run `deepline describe icypeas_email_search` to verify tool exists before using
@@ -200,7 +200,7 @@ Alternative — `zerobounce_validate` (more detailed sub_status, better for catc
 
 Check `.status` and `.sub_status`. Use `zerobounce_validate` for each email; Deepline disables ZeroBounce batch validation because the upstream batch endpoint currently returns 403 Access denied from Deepline egress.
 
-Run `deepline search "email -> validation status" --type tools` to see all current options.
+Run `deepline search "email -> validation status"` to see all current options.
 
 ---
 
@@ -306,10 +306,10 @@ enriched = json.loads(result.stdout).get("company", {})
 
 ### Cost comparison
 
-| Clay                                          | Deepline                                                                                             |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Mixrank source — bundled in Clay subscription | CrustData company search + optional Prospeo enrichment; check live tool catalog for Deepline credits |
-| Returns all fields in one step                | Two passes; Pass 2 optional if downstream uses only domain/name/linkedin                             |
+| Clay                                          | Deepline                                                                                               |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Mixrank source — bundled in Clay subscription | CrustData company search + optional Prospeo enrichment; check live tool catalog for the Deepline price |
+| Returns all fields in one step                | Two passes; Pass 2 optional if downstream uses only domain/name/linkedin                               |
 
 ### Key questions to ask the user before generating the script
 
@@ -410,8 +410,8 @@ Reference structured output fields in downstream passes as `{{col_name.field}}`.
 Octave `ca_*` agents are proprietary Clay integrations. Before defaulting to `deeplineagent`, check whether Deepline has added a native equivalent:
 
 ```bash
-deepline search "person profile -> ICP qualification" --type tools
-deepline search "prospect and messaging -> generated email sequence" --type tools
+deepline search "person profile -> ICP qualification"
+deepline search "prospect and messaging -> generated email sequence"
 ```
 
 If search finds a native tool for the action, use it directly — it will be faster and more accurate than the `deeplineagent` fallbacks below. The patterns below are **fallbacks for when no native tool is available**.
@@ -485,7 +485,7 @@ return { score, tier };
 
 ## CRM Read and Write
 
-Clay ships 27 HubSpot actions plus a Salesforce package, and this file does not enumerate them. CRM read/write mappings, plus the two Clay-native table actions (`lookup-row-in-other-table`, `route-row`), live in [clay-api-surface.md](clay-api-surface.md#crm-read-and-write). Go there for any `actionKey` not mapped above.
+For an unmapped CRM or routing action, check the exported column settings and confirm the destination and write permissions with the user. Find the matching tool with `deepline search` and verify its schema with `deepline describe`.
 
 ---
 
@@ -546,7 +546,7 @@ deepline run instantly_add_to_campaign --dry-run --input '{
 
 Clay uses `{{f_0sy80p3xxx}}` field IDs in prompts and formula cells. Steps to translate:
 
-1. Get field list from `GET /v3/tables/{TABLE_ID}` → `fields[].id` + `fields[].name`
+1. Get field list from the authorized table export → `fields[].id` + `fields[].name`
 2. Build the ID→name map: `f_0sy80p3xxx` → `snake_case(field.name)`
 3. In recovered prompts, replace every `{{f_xxx}}` with `{{fields.snake_name}}` (post-flatten) or `{{alias}}` (if it's a prior pass output)
 4. Fix Clay formula bugs sometimes present in rendered cell values:
@@ -578,7 +578,7 @@ Aliases **derive from the actual Clay column name**, not from a fixed list:
 
 | Alias         | Purpose                                                       |
 | ------------- | ------------------------------------------------------------- |
-| `clay_record` | Raw bulk-fetch-records output loaded by the shell fetch pass  |
+| `clay_record` | Record from the authorized table export  |
 | `fields`      | Flattened clay_record subfields (run_javascript flatten pass) |
 
-**All other aliases come from the Clay schema.** Look up `fields[].name` in `GET /v3/tables/{id}` and snake_case them. Do not invent aliases from any memorized list — if the Clay column is named "Tension Mapping", the alias is `tension_mapping`. If it's named "PVP Messages", it's `pvp_messages`.
+**All other aliases come from the Clay schema.** Look up `fields[].name` in the authorized table export and snake_case them. Do not invent aliases from any memorized list — if the Clay column is named "Tension Mapping", the alias is `tension_mapping`. If it's named "PVP Messages", it's `pvp_messages`.

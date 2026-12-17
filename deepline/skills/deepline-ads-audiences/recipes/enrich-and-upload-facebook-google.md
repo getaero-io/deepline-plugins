@@ -1,5 +1,7 @@
 # Enrich And Upload Paid Ads Audiences
 
+Before any upload, follow [the confirmation steps](../SKILL.md#before-you-start). Prepare a separate `reviewed-upload.json` for each approved list and destination.
+
 Use this recipe when the user wants a B2B audience enriched with personal identifiers and uploaded to Meta/Facebook and Google. The output is paid ads audiences, not outbound contacts.
 
 ## When To Use
@@ -38,20 +40,24 @@ The source CSV should preserve lineage fields:
 
 ## Waterfall
 
-Start with the cost-effective hash-provider pass:
+Start with the work-email baseline, normalized and SHA-256 hashed, then run the identifier waterfall from SKILL.md Step 3 with `plays/enrich-audience-waterfall.play.ts`. Each layer sees only the rows every earlier layer missed:
 
-1. Work-email baseline, normalized and SHA-256 hashed.
-2. Aviato hash provider on all eligible rows with LinkedIn/profile context, including rows that already have work emails. Pass through 64-character personal email hashes as-is.
-3. LimaData audience identifier hashes on rows still missing a personal hash after Aviato, or on all eligible rows first when that is more cost-effective.
+1. LimaData hashed personal emails, per row.
+2. ContactOut hashed identifiers in batches of 5 to 100; its `unmatched` list picks the rows that go on.
+3. Aviato hashed personal emails, per row.
+4. ContactOut phones only, per row, hashed as `+digits` for Google and bare digits for Meta.
 
-Keep work-email rows in the enrichment pool until they receive a personal hash or the provider ladder is exhausted.
+Pass provider hashes through as-is. Keep work-email rows in the enrichment pool until they receive a personal identifier or the waterfall is exhausted. Review the resulting list before Step 5.
 
-Stop there by default. Report coverage lift, unique hashes added, contacts still missing personal hashes, and Deepline spend.
+```bash
+deepline run ./plays/enrich-audience-waterfall.play.ts --input '{"file":"'"$WORKDIR"'/source.csv"}'
+```
+
+Stop there by default. Report coverage lift, unique hashes added, contacts still missing an identifier, and Deepline spend.
 
 Then ask the user whether they want to spend more per contact on broader raw personal-email providers. Quote the current rate from `deepline describe <tool_id>` rather than a figure written here: rates change, and a stale number in an approval gate makes users agree to a price that no longer holds. Only after explicit approval, run the expanded pass:
 
-4. LeadMagic personal email on rows still missing personal hashes, then normalize and hash once.
-5. ContactOut free personal-email pre-check, then paid reveal only for true rows.
+5. LeadMagic personal email on rows still missing an identifier, then normalize and hash once (`includeRawEmailFallback` in the waterfall play).
 6. Optional later fallbacks: Wiza, Datagma, Crustdata, Prospeo, FullEnrich, PDL.
 
 Every provider layer should report:
@@ -63,7 +69,7 @@ Every provider layer should report:
 - failures
 - estimated and actual cost
 
-If the user asks for "max coverage", "highest match rate", "keep increasing coverage", or a target such as "get closer to 75% coverage", switch to `recipes/max-coverage-audience.md` before spending beyond Aviato/LimaData. The max-coverage recipe adds explicit stop conditions, LinkedIn repair, broader personal-email fallback, optional phone hashes, and platform-readback economics.
+If the user asks for "max coverage", "highest match rate", "keep increasing coverage", or a target such as "get closer to 75% coverage", switch to `recipes/max-coverage-audience.md` before spending beyond the identifier waterfall. The max-coverage recipe adds explicit stop conditions, LinkedIn repair, broader personal-email fallback, optional phone hashes, and platform-readback economics.
 
 ## Build Hash-Only Payload
 
@@ -98,14 +104,14 @@ A live upload without a no-double-hash audit is not acceptable for this workflow
 Discover accounts first. Show account name and ID to the user before upload.
 
 ```bash
-deepline search "connected ad platform login -> accessible ad accounts" --type tools
-deepline search "hashed emails and phones -> custom audience upload" --type tools
+deepline search "connected ad platform login -> accessible ad accounts"
+deepline search "hashed emails and phones -> custom audience upload"
 ```
 
 Use the combined play when both channel IDs are ready:
 
 ```bash
-deepline run ./plays/upload-facebook-google-hash-only-audience.play.ts --input '{"file":"'"$WORKDIR"'/enriched_hash_only.csv","audience_name":"<segment> enriched hash-only <date>","google_account_id":"<google_customer_id_without_dashes>","meta_ad_account_id":"act_<meta_ad_account_id>","meta_audience_id":"<existing_meta_custom_audience_id>"}'
+deepline run ./plays/upload-facebook-google-hash-only-audience.play.ts --input-file "$WORKDIR/reviewed-upload.json"
 ```
 
 Notes:

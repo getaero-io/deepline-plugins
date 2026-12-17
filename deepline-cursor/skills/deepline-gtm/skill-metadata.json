@@ -19,23 +19,17 @@
       "tags": ["reference", "clay"],
       "providers": []
     },
-    "references/clay-api-surface.md": {
-      "kind": "reference",
-      "title": "Clay Internal API Surface",
-      "tags": ["reference", "clay"],
-      "providers": []
-    },
-    "references/clay-extraction.md": {
-      "kind": "reference",
-      "title": "Clay Extraction",
-      "tags": ["reference", "clay"],
-      "providers": []
-    },
     "references/run-events.md": {
       "kind": "reference",
       "title": "Run Logs and Events",
       "tags": ["cli", "logs", "debugging"],
       "providers": []
+    },
+    "references/website-visitor-monitors.md": {
+      "kind": "reference",
+      "title": "Website Visitor Monitors",
+      "tags": ["reference", "monitors", "website-visitors", "destination"],
+      "providers": ["rb2b", "snitcher", "vector"]
     },
     "references/monitor-contract-reference.md": {
       "kind": "reference",
@@ -66,6 +60,18 @@
         "identity-resolution",
         "account-scoring"
       ],
+      "providers": []
+    },
+    "recipes/build-view.md": {
+      "kind": "specialized-workflow",
+      "title": "Build and Share a View",
+      "tags": ["recipe", "views", "sharing", "report", "dashboard", "html"],
+      "providers": []
+    },
+    "references/play-diagram-quality.md": {
+      "kind": "reference",
+      "title": "Writing Inspectable Plays",
+      "tags": ["plays", "authoring", "diagram", "quality", "validation"],
       "providers": []
     }
   },

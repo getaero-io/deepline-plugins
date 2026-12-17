@@ -68,7 +68,7 @@ most reliable. Prefer those over plain company-name searches.
   documented success fields rather than treating every non-empty profile as a
   personal-email hit.
 - Catch-all email results are free.
-- Deepline credit pricing for these actions is generated from the provider
+- Deepline pricing for these actions is generated from the provider
   pricing metadata and rendered on the public provider pages.
 
 ## Endpoint guidance
@@ -144,10 +144,3 @@ Best inputs:
 
 - both `email` and `username` when you have them
 - Datagma explicitly recommends passing both together when possible
-
-## Internal-only endpoints
-
-Datagma also exposes reverse-email, reverse-phone, and Twitter lookup endpoints.
-They remain internal in this repo because the current public docs do not disclose
-standalone pricing for them. Do not move them to the public tool surface until
-pricing is verified against live credentials or direct vendor confirmation.

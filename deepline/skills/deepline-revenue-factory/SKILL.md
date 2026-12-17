@@ -1,0 +1,86 @@
+---
+name: deepline-revenue-factory
+description: "Use when a person wants Deepline to own a revenue number over time: define it with them, publish it as an outcome, then report on it and move it. Triggers on 'set up my revenue factory', 'own reply rate for us', 'keep improving this play', 'check in on this every week', or any request to create an outcome or run a recurring review. Skip one-off list, enrichment or research jobs (use deepline-gtm), a single analytics question (use deepline-analytics), state machine Plays (use deepline-engine), and a failing Play with no number attached (use deepline-triage)."
+---
+
+# Deepline Revenue Factory
+
+## Quick Start
+
+```bash
+npm install -g deepline
+deepline -h
+```
+
+Define one number with the person, record it as a Deepline outcome, and keep moving it.
+
+Use `deepline` (if missing, follow `https://code.deepline.com/INSTALL.md`) and one agent name for yourself wherever a command takes `--as`. Each command's `--help` has its flags.
+
+Read [Core](references/core.md) first. Its "How you write" covers every message, here and in Slack.
+
+## Start
+
+Data and today's number come before check-ins or Slack. Ask one question at a time, as choices. The person follows the outcome on its page, so describe its OUTCOME.md in plain words instead of showing it.
+
+1. Run `deepline org status`. If this folder has no pin and they have more than one workspace, ask which, as choices, then `deepline org set <n> --auth-scope folder`; never search other workspaces for them. Say "Working in <workspace>" once, and keep pins and auth files out of the chat.
+2. Name the number in a few plain words, pick a role, and run `deepline outcomes setup "<name>" --role "<role>"` at once, or reuse a draft from `deepline outcomes list`. For one that already exists, ask in one line: "You already have <name> live: <today> vs <target>, <what's missing>. Continue it?", never its whole spec.
+3. Ask where its data lives. Add each system with `deepline outcomes setup <outcome> --system <provider>`. `deepline` is this workspace's Play runs, for a number such as Play reliability. A CSV export goes in with `deepline outcomes post <outcome> --file <path>`, then `--source-file <id>`. Label its results as sample.
+4. Run `deepline outcomes setup <outcome> --json` while it returns an `ask`:
+   - Put its `text` word for word with its `choices`, run the chosen `command`, and rerun setup.
+   - An `ask` with `wait` is something only they can do. Send its `text`, then run its `wait` command in the foreground at once. It returns when they're done.
+   - Later: `setup --skip <its step>`. Timed out: ask them what to do (wait again, another choice, or skip for now); never skip on your own.
+   - Credentials go through the connect link.
+   - When the `ask` reaches check-in frequency, confirm the outcome (below), then return here.
+
+## Confirm the outcome
+
+Follow [Defining an outcome](references/defining-an-outcome.md). Do the reads yourself and show the arithmetic in a line.
+
+1. Read a real count from each source. Say what is counted, out of what, over which period, for whom. For a missing source, say which part is unknown.
+2. Work out the gap's steps, its biggest losses and two to four levers. Then send a few lines, no table unless they ask: baseline, proposed target and date, the gap as a rate and a count, where it came from, and **which lever to start with?** with each lever as a one-line choice, plus "All of them". If the levers add up short, revisit the target or date first.
+3. Write `<outcome>/OUTCOME.md` (`deepline outcomes publish --help` lists every field). Its owner is the person you're talking to: ask for their name or email, never guess. Its key results (target and date only: today's number goes in the baseline measurement, where it can't go stale). A rejected lever goes in its guardrails. Set `driver`, `model`, `skills` or `wakeOn` only where they differ from the workspace defaults (`deepline agents get`). Below the top block go only the rules the person gave you, in their words. Ask once, as choices, how far Deepline goes on its own, and write their pick as `autonomy`: "Act within the guardrails" (`ship`, the default), "Draft, then ask" (`draft`) or "Propose only" (`propose`). Never raise it yourself later. Run `deepline outcomes publish <file> --dry-run`, then finish setup's questions.
+4. Ask once who does the work, as choices: "Claude Code (this session) does the work, the bot keeps Slack posted" (recommended when you run in Claude Code), "Bot by Deepline does it all", or "Both". With Claude Code, ask also, as choices, what happens if this session misses its hourly check: "Ask me first" (the default) or "Take over at once" (`--takeover auto`).
+5. Ask whether to start, in two or three short lines: what you'll own, how you'll keep them in the loop, and that nothing goes out or costs money without their OK. Options "Start" and "Not yet". On "Start", run `deepline outcomes publish <file>`.
+6. Record each baseline with `deepline outcomes measure` (`--at <date>` for an earlier day's data). Create tasks with `deepline outcomes task create` for only the lever(s) they picked, each titled with the lever and its expected effect, then post the working as a reply on it: `deepline outcomes post <outcome>/<n> "<working>"`. Attach a local source file with `deepline outcomes post <outcome> --file <path>`, and read the outcome's copy from then on.
+7. Apply who does the work. Claude Code or Both: run `deepline outcomes lead <outcome> <name> --as <name> --every 1h`, then loop it hourly in this session (CronCreate or `/loop`): `deepline outcomes lead <outcome> --as <name> -- claude -p "Act on the outcome match on stdin as in the deepline-revenue-factory skill, Report on each wake."`. Bot only: nothing to run.
+8. Rerun setup. Show setup's `message` word for word with every link. Setup is not the end: unless the bot does it all, keep going in this session on the lever they picked, as in [Report on each wake](#report-on-each-wake): diagnose it from the runs, draft the fix, and open one ask that carries the work.
+
+## Let Deepline measure a key result
+
+A number a query can read is measured by a Play on a schedule, which records and charts each value.
+
+1. Write a Play that takes no input and returns `{ value: number }`, typed with `OutcomeMeasurement` from `deepline` (`deepline outcomes measure --help` has the contract). Run `deepline plays check`, then publish it.
+2. In the outcome file, give that key result a `measure`: `{ text, target: 85, unit: '%', by: '2027-03-31', measure: { play: '<play>', every: 'daily 08:30 America/Denver' } }`. Publish. The first measurement runs right away.
+3. Check it with `deepline outcomes describe <outcome>`. A failed measurement records no number and says why. Fix the Play, then `deepline outcomes measure <outcome> --key-result 1 --run`, with that key result's number (counting from 1) in place of 1.
+
+A key result a Play measures takes no hand-entered value. Each run is billed, so say what one costs before you set a schedule.
+
+## When they want Deepline to do something
+
+Hand any request for Slack or Deepline to Deepline: `deepline outcomes post <outcome> "<what they want>" --mention @deepline`. Deepline answers in the outcome's channel. Tell them so in one line.
+
+## Report on each wake
+
+1. Run `deepline outcomes describe <outcome> --as <name>`. A paused outcome gets no spend and no changes. Go only as far as its `Autonomy` line says. The outcome's rules (the body of its OUTCOME.md) sit above the workspace defaults and below its guardrails. When a person tells you a rule, save it there; a change to them nobody asked for is a task for its owner (`deepline outcomes task create <outcome> "<the change>" --ask --assign @<owner>`).
+2. Handle the match the loop hands you on stdin, then exit 0. Measure each key result with its recorded query, or read the value a Play measured. Reply on each task done since your last measure with its number before and now. To move the number, follow [Moving the number](references/moving-the-number.md).
+3. Work goes through the outcome's tasks, one per problem. Read the open and recently cancelled ones first (`deepline outcomes feed <outcome> --kind task`), and reply on one that's already there. Prove a finding in one line before it becomes a task: actual against expected, with the number. Cite evidence from before the outcome existed with its date. A task is only for a finding that blocks the number or closes most of the gap; its first reply is the proof.
+4. Keep working until it's done or you're waiting on a person or on time. An open ask holds only the decisions it asks about, and a task it blocks only those parts: meanwhile do the clear, reversible work in scope and say what you did. An unrelated question never holds it. On a check-in, end by writing JSON to `$DEEPLINE_REPORT_FILE`: `{"note": "<what changed>", "next": "2h", "waiting": "time", "why": "<what the time waits on>"}`, or `"waiting": "<outcome>/<n>"` for an open ask.
+5. Post only when a number moved, a person must decide, or a regular report was asked for. A decision is one ask that carries the finished work, linked (the draft, the diff, the backtest, the list). Something blocking you (no access, a missing file) goes on the task: `deepline outcomes task block <outcome>/<n> --on <person> --reason "<what blocks it>" --as <name>`. Built work waits on an ask, not a block. What only a person can do is a task for them (`--assign`), with the exact action and the evidence. A guardrail you can't check yourself is a yes-or-no question to them. Information only they have is a plain question. Attach the rows behind a decision with `--table <file.csv>`.
+
+## Propose a Play, with a yes first
+
+1. Diagnose from the rows behind the number and the outcome's Play runs.
+2. Find a Play (`deepline search`) or draft one with the deepline-gtm skill. Run `deepline plays check` and price it with `deepline run <play> --input '<json>' --dry-run`. Run nothing that costs credits yet, not even a pilot.
+3. Post the rows as a CSV with `--table`, and ask with what the Play does, on which rows, the dry-run cost, and the command that runs it:
+
+   ```bash
+   deepline outcomes task create <outcome> "<what, which rows, dry-run cost, command to run>" \
+     --ask --assign @<owner> --option "Go ahead" --option "Not yet" --decides <outcome>/<n> --as <name>
+   ```
+
+   Add `--action plays.set-live` when the yes makes a Play live. A Play deployed from GitHub goes as a fix instead: `deepline outcomes task create <outcome> "<what it changes and why>" --fix <play> --revision-id <draft> --as <name>`.
+
+4. Stop. Only a person's answer is a yes, and it wakes you. A spend cap is a ceiling, so each lever's first paid run needs its own answered ask.
+5. On yes, run it or set it live, then `deepline outcomes task done <outcome>/<n> "<what shipped, with its link>" --as <name>`. On no, `deepline outcomes task cancel <outcome>/<n> --reason "<their reason, in their words>" --as <name>`.
+
+Change one lever at a time, so each measurement shows what that lever did.

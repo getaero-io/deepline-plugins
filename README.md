@@ -4,6 +4,12 @@ Deepline adds GTM skills to Claude Cowork and Claude Code. Use them to build pro
 
 The plugin is a skills bundle: it runs no local code at install. Each skill includes the Deepline CLI setup commands, and the CLI talks to your Deepline workspace. Start with `/deepline-quickstart`; `/deepline-gtm` covers most prospecting, enrichment, and Play work.
 
+## Personal emails, phone numbers and opt-out requests
+
+Contact details can come from a list you supply, a connected CRM, or the enrichment providers used by your workflow. For example, ContactOut can return personal email addresses and phone numbers. Audience workflows can also receive hashed email addresses from LimaData and Aviato. A hash can still match a person to an ad account. Finding an identifier does not establish consent to use it.
+
+To opt out of a campaign or audience, ask the organization using your data to suppress your record and remove it from its lists. For questions or removal requests about data Deepline handles, email [team@deepline.com](mailto:team@deepline.com) and see the [Deepline privacy policy](https://deepline.com/privacy). To remove a record at its source, contact the provider separately, for example through [ContactOut’s opt-out form](https://contactout.com/optout). A request to one organization may leave copies held by others.
+
 ## Install In Claude Cowork
 
 In Cowork, add Deepline as a personal plugin:
@@ -113,12 +119,12 @@ next action it reports.
 
 ## Where Data Goes
 
-The plugin declares no connectors. Its skills send data only through the
-Deepline CLI to Deepline at `code.deepline.com`, which runs your requests
-against Deepline's data providers. The provider list ships in the
-`deepline-gtm` skill. Results are saved in your project folder and in your
-Deepline workspace. See the [privacy policy](https://deepline.com/privacy) for
-how Deepline handles and retains data.
+The plugin declares no connectors. Deepline CLI and API requests go to
+`code.deepline.com`. Depending on the task, Deepline sends inputs to the
+selected providers or a connected ad account. Use `deepline search` and
+`deepline describe` to inspect the tools before sending data. Some workflows
+also use other services directly, such as the signed-in Clay CLI for an export.
+Results can be saved in your project folder and your Deepline workspace.
 
 ## Support
 

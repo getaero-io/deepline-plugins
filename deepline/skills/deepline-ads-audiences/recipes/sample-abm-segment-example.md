@@ -1,5 +1,7 @@
 # Sample ABM Segment Ads Audience Example
 
+Before any upload, follow [the confirmation steps](../SKILL.md#before-you-start). Prepare separate `reviewed-baseline.json` and `reviewed-enriched.json` files for each approved list and destination.
+
 Use this recipe for a concrete ABM audience pattern from a high-priority title or account segment. It is intentionally written as a reusable example, not as a customer-specific runbook.
 
 ## Scenario
@@ -12,15 +14,7 @@ The source audience is a high-priority B2B segment from CRM or Salesforce title 
 - US-only by default for personal identifier enrichment.
 - Mobile phones skipped because they are too expensive for this audience test.
 
-Observed provider planning numbers from the example run:
-
-| Layer                               | Example result                          |
-| ----------------------------------- | --------------------------------------- |
-| LimaData hashed personal-email hits | low double-digit row lift               |
-| Aviato hashed personal-email hits   | low-to-mid double-digit lift            |
-| Raw personal-email fallback         | run only after explicit budget approval |
-
-Do not treat these as Deepline benchmarks. They are example-run planning numbers that help agents preserve the intended shape of the workflow.
+Measure hash coverage on a small approved pilot before estimating the lift on the full list. Obtain explicit budget approval for the raw personal-email fallback.
 
 ## Goal
 
@@ -70,8 +64,8 @@ Upload enriched and unenriched as separate objects. Use the Google-only play for
 
 ```bash
 deepline plays check ./plays/upload-google-hash-only-audience.play.ts
-deepline run ./plays/upload-google-hash-only-audience.play.ts --input '{"file":"'"$WORKDIR"'/unenriched_hash_only.csv","account_id":"<google_customer_id_without_dashes>","audience_name":"High-priority segment unenriched hash-only <date>"}'
-deepline run ./plays/upload-google-hash-only-audience.play.ts --input '{"file":"'"$WORKDIR"'/enriched_hash_only.csv","account_id":"<google_customer_id_without_dashes>","audience_name":"High-priority segment enriched hash-only <date>"}'
+deepline run ./plays/upload-google-hash-only-audience.play.ts --input-file "$WORKDIR/reviewed-baseline.json"
+deepline run ./plays/upload-google-hash-only-audience.play.ts --input-file "$WORKDIR/reviewed-enriched.json"
 ```
 
 ## Acceptance Criteria

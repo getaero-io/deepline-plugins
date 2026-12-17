@@ -26,7 +26,7 @@ To replicate `last30days`-style functionality inside Deepline, every pre-researc
 | Jobs/hiring signals                         | job title, company, location, posted date, description, URL                                                                           | job-posting search tools                                                                                                           | native                                            |
 | Technographics/install base                 | domain/company, vendor/tool, category, detected date, confidence/source                                                               | technology-detection tools                                                                                                         | native                                            |
 | Funding/company events/news                 | company, event type, date, amount/round when available, source URL                                                                    | funding and company-event tools, web search                                                                                        | native/generic route                              |
-| CRM data                                    | account/contact/deal ids, owner, stage, lifecycle timestamps, activity fields, custom fields                                          | the CRM connected to the workspace, found with `deepline search crm`                                                               | private connector                                 |
+| CRM data                                    | account/contact/deal ids, owner, stage, lifecycle timestamps, activity fields, custom fields                                          | the CRM connected to the org, found with `deepline search crm`                                                                     | private connector                                 |
 | Warehouse/semantic metrics                  | metric name, dimensions, filters, result rows, rendered SQL/audit trail                                                               | the warehouse semantic-layer tools; read `deepline-analytics`                                                                      | private connector                                 |
 | Product/workflow usage                      | org/user/account ids, event/run ids, timestamps, status, outputs, credits/run metadata                                                | `plays`, workflow/session/usage tools, warehouse/customer DB                                                                       | private connector                                 |
 | Support/call/docs data                      | transcript/note URL/id, speaker/contact, timestamp, summary/snippet, related account                                                  | CRM, chat, docs, and call-transcript connectors where configured                                                                   | private connector                                 |
@@ -53,7 +53,7 @@ The useful pattern is not the local script itself. Preserve:
 Deepline adaptation:
 
 - route through Deepline tools, plays, workflows, CRM connectors, and warehouse connectors
-- quote Deepline credits only
+- quote Deepline prices and estimated or settled spend in US dollars
 - save outputs in CSVs/runs/playgrounds where agents and users can inspect them
 - convert the source plan into a repeatable workflow when the user wants automation
 - add private/source-of-truth joins, provider-cost checks, approval gates, and workflow activation paths that `last30days` does not own
@@ -74,10 +74,10 @@ Deepline adaptation:
 | Truth Social                       | No native tool; treat as a gap unless catalog search finds a current route                                                                                    | Prefer API-backed access over brittle page scraping.                                                                                                                                                                                                                       |
 | LinkedIn posts                     | LinkedIn post tools, found with `deepline search`                                                                                                             | Search posts by keyword, then pull comments and reactions for the posts that matter.                                                                                                                                                                                       |
 | Podcasts                           | podcast search tool, found with `deepline search`                                                                                                             | Find episodes whose transcript mentions a keyword; preserve show, episode URL and publish date.                                                                                                                                                                            |
-| Jobs/hiring signals                | job-posting search tools                                                                                                                                      | Jobs are high-intent and often better than marketing pages.                                                                                                                                                                                                                |
+| Jobs/hiring signals                | job-posting search tools                                                                                                                                      | Jobs are high-intent and often better than marketing pages. Judge them with `signal-judgment.md`: rarest roles, not department counts.                                                                                                                                     |
 | Tech stack/install base            | technology-detection tools                                                                                                                                    | Confirm whether the tool supports domain lookup, vendor lookup, or customer list search.                                                                                                                                                                                   |
 | Funding/company events             | funding and company-event tools, web search                                                                                                                   | Verify event date, source URL, and company domain.                                                                                                                                                                                                                         |
-| Ads/audience signals               | search-demand tools and the ads-audience connectors                                                                                                           | Use only when the research question needs market demand or ad targeting.                                                                                                                                                                                                   |
+| Ads/audience signals               | search-demand tools and the ads-audience connectors                                                                                                           | Use for market demand or ad targeting. A company's own live ad creatives (ad-library tools) are first-party positioning evidence; see `signal-judgment.md`.                                                                                                                |
 
 ## Private And Customer-Owned Sources
 
@@ -132,20 +132,9 @@ Guardrails:
 6. Separate facts from inferences. CRM activity fields often reflect sales effort, not buyer fit.
 7. Join private and public sources only after each side has passed a quality gate.
 
-## Provider Gaps Worth Considering
+## Handling Coverage Gaps
 
-These are the remaining gaps against `last30days` parity:
-
-- Truth Social: no native tool.
-- TikTok and Instagram transcripts: the native tools return captions and engagement; a transcript needs a general scraping tool.
-
-For each proposed provider, require:
-
-- test endpoint or tool action for agent validation
-- pricing in Deepline credits
-- sample payload and sample output fixture
-- evidence fields: URL, author/channel, timestamp, engagement, text excerpt
-- failure modes and rate-limit behavior
+Check the live catalog for native support. If a source or field is unavailable, describe any generic web or extraction route, what evidence it can return, and what remains unknown. For example, a social tool may return post captions but lack transcripts. Validate an alternative on one authorized example before estimating coverage, cost, or throughput.
 
 ## Cost Method
 
@@ -172,7 +161,7 @@ A good pre-research answer is opinionated and operational:
 
 - A good O&P report should surface the actual research learning: official taxonomy over-includes wig shops and generic DME suppliers, Google reviews are a patient-volume proxy but not an absolute estimate, and the useful public source is the registry plus storefront validation, not generic company databases.
 - "Use web search to find source URLs, page extraction to read them, a job-posting tool for hiring signals, the CRM for customer context, and note the gap for Reddit comments."
-- "Pilot should cost about X Deepline credits under these assumptions; full run is unknown until we know result count."
+- "Pilot should cost about $X under these assumptions; full run is unknown until we know result count."
 - "This source is weak because it lacks comments/transcripts/author timestamps."
 - "After the public research pass, this private dataset should be joined because it tells us which accounts actually converted."
 

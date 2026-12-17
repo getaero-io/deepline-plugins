@@ -16,14 +16,13 @@ inspection/authoring, execution, spend, and delivery. Use those primitives here;
 load each skill once rather than restarting when their routing links meet.
 
 This skill adds the debugging method and customer conversation. Begin with
-read-only diagnosis using customer-accessible evidence. A platform or provider
-incident may need escalation rather than a Play edit; internal incident response
-is outside this workflow.
+read-only diagnosis using evidence available in the selected workspace. For a
+platform or provider incident, share the observed error and next escalation step.
 
 ## 1. Find the failing work
 
 Use the supplied Play, run, error, notification link, and time window. When no
-Play is named, inspect all workspace-owned Plays and their recent runs, stating
+Play is named, inspect all org-owned Plays and their recent runs, stating
 the chosen window and coverage. Include completed runs with failed rows or
 incorrect output. Group recurring symptoms, and distinguish confirmed failures
 from inaccessible history, intentional waits, or an absence of recent runs.
@@ -52,7 +51,7 @@ the expected case failing before the change and passing after the smallest fix.
 Use deepline-gtm for source validation and authoring guidance.
 
 Reproduction must not resend messages, rewrite records, trigger downstream work,
-or spend credits without approval. Use simulation or a dry-run mode only when
+or spend Deepline balance without approval. Use simulation or a dry-run mode only when
 its behavior actually suppresses those effects. If safe reproduction is
 unavailable, explain the limit and propose a bounded verification plan. Do not
 reproduce an external outage just to demonstrate it, or hide failures to make a

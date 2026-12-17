@@ -1,6 +1,6 @@
 ---
 name: deepline-engine
-description: 'Build, publish, and verify a Deepline Play as a durable state machine over Customer DB tables, including a small paid pilot. Invoke this skill explicitly when the user asks to build an engine.'
+description: 'Build a Deepline Play as a durable state machine over Customer DB tables, with optional publication and a bounded synthetic pilot. Invoke this skill explicitly when the user asks to build an engine.'
 disable-model-invocation: true
 ---
 
@@ -43,15 +43,13 @@ Keep the state decision explicit. Inferring state from incidental fields creates
 2. **Define row identity.** Choose the stable business key and a transition idempotency key. A retry must address the same row and transition instead of creating a second result.
 3. **Define the tables.** Give every state an input table and an output table in Customer DB. Infer clear names and domain columns from the state machine and repository conventions. Record the structural fields needed to connect an input, its result, and the next state.
 4. **Choose a durable source directory.** Generate the engine under a maintained project directory inferred from repository conventions. Keep the orchestrator at the engine directory's top level and new child Plays in descriptive subfolders, alongside shared types, README, and Mermaid diagram as project source. Do not use an ignored `tmp/` scaffold; temporary paths hide work from version control and make the engine disposable.
-5. **Resolve every transition Play before authoring one.** Search callable Plays visible to the user's workspace with `deepline search "<transition input -> transition outcome>" --type plays`. Inspect owned and prebuilt candidates with `deepline describe <name>`. Reuse an exact contract match; names are only hints, so verify input, output, and inline-composition compatibility. If no candidate fits, author one new Play for that transition instead of embedding its transformation in the orchestrator.
-6. **Author the orchestrator Play.** Write a `.play.ts` file that default-exports an async function of its input (`import deepline from 'deepline'; export default async function (input: EngineInput) { ... return { ... }; }`; the file name is the default Play name, `export const config = { name }` overrides it). Determine the state, select the matching transition Play, and call it through `deepline.runPlay(...)` with a stable key. The orchestrator owns state routing and Customer DB persistence; transition Plays own transformations.
+5. **Resolve every transition Play before authoring one.** Search callable Plays visible to the user's workspace with `deepline search "<transition input -> transition outcome>"`. Inspect owned and prebuilt candidates with `deepline describe <name>`. Reuse an exact contract match; names are only hints, so verify input, output, and inline-composition compatibility. If no candidate fits, author one new Play for that transition instead of embedding its transformation in the orchestrator.
+6. **Author the orchestrator Play.** In a `.play.ts` file, import `definePlay` from `deepline` and default-export `definePlay(name, async (ctx, input: EngineInput) => { ... }, options)`. Determine the state, select the matching transition Play, and call it through `ctx.runPlay(...)` with a stable key. The orchestrator owns state routing and Customer DB persistence. Transition Plays own transformations.
 7. **Persist the transition.** Materialize the accepted input, the child Play result, `from_state`, `to_state`, status, error or miss information, timestamps, workflow version, transition Play identity/version, and idempotency key. If the transition continues, write the next state's input idempotently.
 8. **Choose the advancement model.** Infer one transition per invocation or multiple transitions per invocation from the workflow. Default to multiple transitions through terminal completion when no external event must occur between states. Record the choice and its retry and observability implications instead of pausing for confirmation.
-9. **Validate every edge.** Check every new transition Play and the orchestrator. Before the paid-pilot gate, use static checks and provider-free fixtures to test each allowed transition, each terminal state, an invalid or unknown state, a child Play failure, an invalid state returned by a child, and replay of a completed transition. Defer provider-executing edge tests for this new engine to its bounded authoring pilot after caps and workspace authorization are verified. A separate post-fix acceptance follows [references/post-fix-verification.md](references/post-fix-verification.md).
-10. **Publish and verify.** After checks pass, publish new child Plays in dependency order, check the orchestrator against their live contracts, publish it, and verify every live version. Apply and verify the UI folder layout below for the orchestrator and every new child Play. Stop on failure instead of advancing with an unresolved dependency.
-11. **Run a small paid pilot.** Before this authoring pilot or the first publication of paid code, check live balance and pricing, choose one to three synthetic records, and set `billing.maxCreditsPerRun` on the orchestrator and every newly authored provider-backed child. Disclose the aggregate pilot exposure as the maximum top-level run count multiplied by the orchestrator cap; each run resets a per-run cap. Publish only capped paid Plays. Run this multi-record authoring pilot only in an explicit internal/test workspace. Do not use third-party customer workspaces, credentials, credits, or data. If no eligible internal/test workspace is available, stop and report the blocker; do not substitute the operator's personal workspace for this broader pilot. The distinct one-case post-fix acceptance may use an owner-verified operator personal or designated Deepline Production workspace under [references/post-fix-verification.md](references/post-fix-verification.md). Re-run one completed record with the same idempotency key to prove replay safety without buying the transition twice, counting that attempt in the aggregate bound even though a correct replay costs zero. Stop after the pilot if outputs are wrong, coverage is poor, or cost per usable result is too high. If the engine has no paid transition, run the same live pilot and report zero spend instead of adding a provider merely to create a charge. Do not use real customer rows or install triggers.
-
-Read [references/state-machine-contract.md](references/state-machine-contract.md) when designing the transition table, Customer DB table roles, Play shape, and tests.
+9. **Validate every edge.** Run provider-free checks for every child and the orchestrator. Use the [state-machine contract](references/state-machine-contract.md) for the test matrix.
+10. **Publish when authorized.** Confirm the target workspace and the publication scope from the user’s instructions. Follow the dependency order below, then verify the resulting live versions and folder layout.
+11. **Run an authorized pilot.** Use an approved test workspace or isolated test tables in the approved workspace. Run one representative synthetic record, expand only for useful branch coverage, and replay one completed record within the approved budget.
 
 ## Organize Plays for UI navigation
 
@@ -66,55 +64,35 @@ deepline plays settings get --play <orchestrator-name> --name path
 deepline plays settings get --play <transition-name> --name path
 ```
 
-Choose folder names from the user's engine and state names, following existing workspace conventions. Use `deepline plays settings describe --name path` and `deepline plays settings set --help` to confirm the current path contract. Keep stable Play names and `deepline.runPlay` references; folders organize navigation without renaming callable identities. Leave reused workspace and prebuilt Plays in their existing locations, since moving a shared dependency would disrupt other workflows.
+Choose folder names from the user's engine and state names, following existing workspace conventions. Use `deepline plays settings describe --name path` and `deepline plays settings set --help` to confirm the current path contract. Keep stable Play names and `ctx.runPlay` references; folders organize navigation without renaming callable identities. Leave reused workspace and prebuilt Plays in their existing locations, since moving a shared dependency would disrupt other workflows.
 
 ## Invariants
 
 - Keep the engine as an orchestrator Play and every transformation as a transition Play. A switch statement full of embedded business transformations hides reusable work and is not the engine architecture.
 - Keep generated engine artifacts in a durable, maintained project directory. The orchestrator, child Plays, types, README, and Mermaid diagram are source, not an ignored `tmp/` scaffold.
 - Search the user's callable Plays and Deepline prebuilts before creating a transition Play. Reimplementing an existing contract creates duplicate behavior that will drift.
-- Accept a reused Play only when its described input/output contract and composition shape fit the transition. A child that owns `deepline.dataset()`, `deepline.csv()`, event waits, or another lifecycle boundary cannot be composed with `deepline.runPlay`; create or adapt a scalar transition Play instead.
+- Accept a reused Play only when its described input/output contract and composition shape fit the transition. A child that owns `ctx.dataset()`, `ctx.csv()`, event waits, or another lifecycle boundary cannot be composed with `ctx.runPlay`; create or adapt a scalar transition Play instead.
 - Let the user's state machine drive the implementation. Do not ship a canned business workflow under generic names.
 - Give each state distinct input and output table roles. Combine them only when existing project conventions clearly require it and the transition history remains unambiguous; report that assumption.
-- Persist engine state with idempotent, schema-qualified Customer DB mutations. `deepline.dataset(...)` creates a run-scoped Runtime Sheet and cannot replace the durable state input and output tables.
+- Persist engine state with idempotent, schema-qualified Customer DB mutations. `ctx.dataset(...)` creates a run-scoped Runtime Sheet and cannot replace the durable state input and output tables.
 - Persist the original input alongside or by stable reference from the output. A result without its input cannot be audited or replayed safely.
 - Persist a typed failed or invalid output before rethrowing a child failure, unknown state, or forbidden child result. Failure outcomes use the same transition idempotency key and never create a next-state handoff.
 - Make state transitions idempotent. A retry may repair an incomplete handoff, but it must not duplicate a completed output or next-state input.
 - Treat unknown states and forbidden transitions as loud failures. Falling through to a default process silently corrupts the machine.
-- Keep customer workflow rows and state-transition data in Customer DB. Product control-plane state used by Deepline UI/API/CLI, credentials, billing, and platform run state remain in their Deepline-owned stores, including Convex where applicable.
+- Use Customer DB for workflow rows and state-transition history. Use workspace connections and secrets for credentials.
 - Use stable Play names, dataset names, row keys, step ids, and tool ids. Renaming durable identities can make completed work look new.
-- Treat an explicit request to build an engine as authorization to publish the checked engine. Run the bounded paid pilot automatically only in an explicit internal/test workspace. The separate post-fix acceptance uses the targets and budget in [references/post-fix-verification.md](references/post-fix-verification.md); neither path authorizes a third-party customer workspace or real customer data, trigger installation, a larger run, or unrelated Customer DB mutations.
+## Publication and pilot verification
 
-## Automatic publication and verification
+A build request covers source and provider-free validation. Confirm the target workspace and what the user has authorized before creating tables, publishing the orchestrator and any new transition Plays, or setting their folder paths. Before running a pilot, confirm authorization for the workspace, synthetic inputs, permitted writes, and maximum total Deepline spend. Use authorization already provided in the request. If it is missing, complete the local work and present the proposed publication and pilot together. Run `deepline auth status` before publishing or running to verify that the selected workspace matches the authorization.
 
-This user-requested engine pilot is separate from product-fix verification. Do
-not use a third-party customer's workspace or data to verify a Deepline fix.
-For a post-fix paid-path check, use only the explicitly operator-owned personal
-workspace or designated Deepline internal Production workspace allowed by
-[references/post-fix-verification.md](references/post-fix-verification.md); this skill's customer-pilot
-approval path does not override that rule. That one post-fix acceptance is
-required when the fix depends on a real paid-provider response or Production
-usage admission/settlement, even if this engine-authoring pilot already passed.
-Use the runbook's one-case cap and keep its ordinary settled charge; the
-pilot's multi-record/replay and credit-restoration rules do not apply to it.
+1. For paid Plays, check current pricing and the workspace’s funded balance. Set a literal `billing.maxUsdPerRun` on the orchestrator and on every newly authored provider-backed child before checking or publishing. A child is independently callable, so cap it at or below the orchestrator limit.
+2. Plan one to three synthetic records and one replay attempt. Disclose the maximum as `(pilot runs + one replay attempt) × billing.maxUsdPerRun` because each top-level run has its own cap. If funding or costs cannot be verified, report the blocker before dispatching any paid run. For a provider-free engine, use the same synthetic test plan with zero expected provider spend.
+3. Check and publish authorized new children in dependency order. Check and publish the orchestrator against their live contracts. Stop on a failed check or publication and report which changes succeeded.
+4. Verify each live version and cap with `deepline plays get <name>`. If the CLI omits the cap, inspect `deepline plays get <name> --source --live`. Reconcile the live version with the publication result and `deepline plays versions --name <name>`.
+5. Run the selected synthetic records with `deepline run <orchestrator-name> --input '{...}'`. Preserve run IDs and receipt costs. Stop if a run fails, returns an unexpected result, or exceeds the authorized scope.
+6. Replay one completed record with the same command and idempotency key, without `--fresh`. Verify that no duplicate charge, output, or handoff was created. Compare its persisted state, output, and actual spend with the pilot plan.
 
-After implementation checks pass, complete one dependency-ordered workflow:
-
-1. Read live Deepline balance and pricing, select at most three pilot records, calculate a per-run cap, and disclose the aggregate bound as `(pilot runs + one replay attempt) × billing.maxCreditsPerRun`. If credits are unavailable, stop without attempting a top-up.
-2. Set a static `billing.maxCreditsPerRun` on every newly authored provider-backed child before its first check or publication. A child cap must be no greater than the orchestrator cap so launching the published child directly cannot bypass the pilot bound.
-3. Check and publish the capped children required for `deepline.runPlay` name and contract resolution. Never publish an uncapped revision of a newly authored paid child.
-4. Set the orchestrator's static `billing.maxCreditsPerRun` before its first check or publication.
-5. Check the capped orchestrator against the published child contracts.
-6. Publish the capped orchestrator.
-7. Verify every publication with `deepline plays get <name>`: read its `Live version` and `Live max credits per run` lines, which come from the live revision, not a working revision. If the cap is not a literal, read it from `deepline plays get <name> --source --live`. Reconcile that live version with the publication result and `deepline plays versions --name <name>`. `deepline describe` and revision summaries do not expose the billing limit and cannot prove the cap by themselves.
-8. Confirm the new-engine authoring pilot uses an explicit internal/test workspace. Do not run the multi-record pilot in a customer workspace. For a code fix that requires the separate one-case paid Production acceptance, use only the owner-verified personal workspace or designated Deepline Production workspace in [references/post-fix-verification.md](references/post-fix-verification.md).
-9. Run the selected synthetic records through the real paid transitions to terminal completion with `deepline run <orchestrator-name> --input '{...}'`; keep the run id and cost from each receipt.
-10. Replay one completed transition by rerunning its record with the same command and idempotency key, without `--fresh`, and verify that it produces no duplicate charge, output, or handoff.
-11. Compare persisted state, final output, observed spend, and replay behavior with the state-machine contract. The authoring pilot runs in an internal/test workspace. For the separate post-fix Production acceptance, keep the normal settled usage record and restore only separately allocated fixture funding, as the runbook requires.
-
-Do not request approval during dependency publication. If the explicit internal/test workspace is unavailable or any check, publication, version verification, or pilot run fails, stop the workflow, preserve successful results, and report the exact blocker or failure rather than switching to a customer workspace or advancing with an unresolved dependency.
-
-The automatic paid pilot is bounded to synthetic inputs, at most three records plus one replay attempt, and the disclosed aggregate maximum derived from the published `billing.maxCreditsPerRun`. Obtain separate approval before using real customer data, installing triggers, scaling beyond the pilot, or causing other external side effects. Scaling requires a newly checked and published revision with the approved Deepline-credit cap; never silently remove or raise the pilot cap.
+Keep the pilot isolated from live rows and destinations. Treat trigger installation, external writes outside the authorized test scope, real data, and scaling as separate user decisions. Before scaling, present observed spend, the proposed run scope, and any new caps for approval.
 
 ## Deliverable
 
@@ -127,10 +105,10 @@ Return:
 - the maintained project source directory and source tree
 - the implemented orchestrator `.play.ts` file and any newly required transition `.play.ts` files
 - shared type source, a project README, and the Mermaid diagram as a maintained project file
-- the state-decision and `deepline.runPlay` dispatch logic
+- the state-decision and `ctx.runPlay` dispatch logic
 - the idempotency and replay strategy
 - the checks run and their actual results
-- the paid pilot inputs and final outputs, observed Deepline spend, orchestrator and provider-backed child caps, aggregate bound, replay result, and any required customer-credit restoration receipt
+- pilot inputs and outputs, run IDs, observed Deepline spend, published caps, aggregate bound, and replay result when a pilot ran
 - unresolved decisions or actions still requiring approval
 
-Retain the exact per-step trace for each paid pilot record, including state determination, child Play calls, provider calls, persistence, handoffs, terminal completion, charges, and the replay attempt. Keep the default deliverable concise: show each pilot input and final output, not the full traces. Tell the user the traces are available and show them only when requested.
+Include a trace or its location so the user can inspect state decisions, child Play calls, persistence, handoffs, replay, and charges. Redact credentials and unrelated records from any trace excerpt. Surface any failure or discrepancy in the summary.

@@ -105,23 +105,23 @@ returns that data: `dev_platform_profiles.*` fields are filter-only
   `profile_url` (a GitHub profile URL) or `crustdata_person_id` from search,
   enrich, or a social post's `actor.crustdata_entity_id`. It returns repos with
   stars and languages, totals, followers, topics, `declared_handles` (LinkedIn,
-  website), org memberships, and metric history for 1 credit; a 404 means no
+  website), org memberships, and metric history for $0.04; a 404 means no
   linked account and is free. A LinkedIn URL is rejected. For a batch of
   LinkedIn URLs, `crustdata_v3_person_enrich` with
   `fields: ["social_handles", "dev_platform_profiles"]` returns the same profile
-  object for 2 credits per matched person, 25 URLs per call, and also the X
+  object for $0.08 per matched person, 25 URLs per call, and also the X
   handle under `social_handles.twitter_identifier.slug`.
 - **What they talk about**: `crustdata_v3_social_post_search` filtered on
   `actor.professional_network_url` (one person) or `actor.company_name` plus a
   `text` `[.]` phrase (a topic across a company). Use `limit: 0` first; it
-  returns `total_count` for free. Every returned post costs 0.5 credits, so keep
+  returns `total_count` for free. Every returned post costs $0.02, so keep
   `limit` small and leave `reactors` and `comments` out of `fields`.
   `crustdata_v3_person_enrich` with `fields: ["social_posts"]` returns up to the
-  10 most recent posts for 5 extra credits and is permission-gated.
+  10 most recent posts for an extra $0.20 and is permission-gated.
 - **Company tech stack**: `crustdata_v3_company_enrich` with
   `fields: ["basic_info", "technographics"]` returns `technographics`
   (`total_technologies`, `top_technologies`, `technologies[]` with `sources`,
-  `posting_count`, `categories`, `evidence`). It costs 2 extra credits only for
+  `posting_count`, `categories`, `evidence`). It costs an extra $0.08 only for
   companies that return data and is gated per account (403 `Access denied to
 fields: technographics` without the grant). Company search filters on
   `technographics.technologies.name`, `.category`, `.super_category` (for
@@ -134,6 +134,6 @@ stays a candidate.
 
 Use `crustdata_v3_company_identify` before company enrich when the inbound identifier is fuzzy. It is free. Prefer a domain or LinkedIn company URL. Name-only matching can return unrelated companies even at `confidence_score: 1.0`; treat those results as candidates and verify an independent identifier before changing stored names or domains.
 
-Some `crustdata_v3_person_enrich` field groups (for example `certifications`, per CrustData's own docs) may 403 with a permission error depending on the account's CrustData entitlement — this is not restricted in the schema because a different account may have different access. If a caller hits `PROVIDER_AUTHORIZATION_FAILED` requesting a specific field group, drop it and retry without that group rather than assuming every documented group is universally available to every account.
+Some `crustdata_v3_person_enrich` field groups (for example `certifications`, per CrustData's own docs) may 403 with a permission error depending on the account's CrustData entitlement — this is not restricted in the schema because a different account may have different access. If a caller hits `PROVIDER_FIELD_NOT_ENTITLED` requesting a specific field group, drop it and retry without that group rather than assuming every documented group is universally available to every account.
 
 Do not use old PersonDB field paths with V3 unless a reviewed compatibility mapper converts them to the documented `2025-11-01` field vocabulary.

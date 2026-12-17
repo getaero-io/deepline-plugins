@@ -32,7 +32,7 @@ For account-fit and propensity work, always collect relevant website language, m
 | Verify technology                      | [Technology evidence](references/technology-evidence.md)                                                           |
 | Estimate staffing or demand            | [Capacity evidence](references/capacity-evidence.md)                                                               |
 
-Read `deepline-gtm` before collection and `deepline-plays` before authoring. Verify the workspace, current provider schema and price. Pilot one or two rows and pass the [quality gate](references/quality-gate.md) on the generated outputs before scaling within the approved budget. Keep exports and receipts in a persistent project directory. Reuse collected evidence when rescoring.
+Read `deepline-gtm` before collection and `deepline-plays` before authoring. Verify the org, current provider schema and price. Pilot one or two rows and pass the [quality gate](references/quality-gate.md) on the generated outputs before scaling within the approved budget. Keep exports and receipts in a persistent project directory. Reuse collected evidence when rescoring.
 
 ## Workflow
 
@@ -44,7 +44,7 @@ Read `deepline-gtm` before collection and `deepline-plays` before authoring. Ver
 6. Freeze extraction rules, aliases, model and reference artifacts before validation. Fit selection, imputation and tuning within training folds. Follow [scoring pitfalls](references/scoring-pitfalls.md) and [signal interpretation](references/signal-interpretation.md). Record every attempted model and failed comparison. Reusing a holdout to refine rules consumes it.
 7. For scoring, build the feature matrix with `scripts/build_feature_matrix.py` from the frozen configs and train with `scripts/train_scorecard.py` (`--mode lift` unless the customer asked for a propensity model and the data clears the minimums; see [scorecard training](references/scorecard-training.md)). Then deliver a checked Play that resolves the identifier, enriches the row and returns the requested outputs. Follow [scoring delivery](references/scoring-delivery.md) and finish with [testing and evaluation](references/testing-and-evaluation.md). Prove existing-output parity separately from predictive usefulness. Keep missing rows unscored with reasons. A cached replay is partial delivery for a live-enrichment request.
 8. When asked to backtest or score all visible accounts, run the [backtesting task](references/backtesting-task.md): score the authorized inventory, preserve an untouched holdout and evaluate mature eligible outcomes separately. Historical validation requires historical evidence; current scrapes support a prospective test.
-9. Deliver one readable report per workspace using the [report template](references/report-template.md). Combine targeting findings, ranked accounts, scoring rules, the runnable Play and evaluation results in that report; link complete tables and raw evidence at the end. Name the supported state: `research_only`, `replay_only`, `exploratory_end_to_end` or `validated_for_named_use_case`. Promotion requires untouched evaluation against the existing rules and a simple baseline, uncertainty estimates and a stated business acceptance threshold. Selected wins or percentile quotas cannot establish usefulness.
+9. Deliver one readable report per org using the [report template](references/report-template.md). Combine targeting findings, ranked accounts, scoring rules, the runnable Play and evaluation results in that report; link complete tables and raw evidence at the end. Name the supported state: `research_only`, `replay_only`, `exploratory_end_to_end` or `validated_for_named_use_case`. Promotion requires untouched evaluation against the existing rules and a simple baseline, uncertainty estimates and a stated business acceptance threshold. Selected wins or percentile quotas cannot establish usefulness.
 
 ## Inputs and commands
 
@@ -86,40 +86,3 @@ V2 returns `signals[]`, `statistics`, `method`, `config_sha256` and `scoring_eli
 Follow [testing and evaluation](references/testing-and-evaluation.md) for the acceptance contract. The executable evaluation suite is delivered separately from this skill change. Keep implementation replay, live enrichment and predictive validation distinct, and report missing prerequisites.
 
 Keep customer rules, cases and receipts outside published skills. Treat [proven signals](references/proven-signals.md) as hypotheses. For optional contacts, use the current GTM workflow and [dedupe](references/dedupe.md)/[prospecting](references/step-7-prospects.md) guidance; the local contact helper only exports a shortlist. Do not infer names from LinkedIn slugs or treat domain matching as email verification.
-
-## Files to download before use
-
-This copy of the skill comes from the Claude plugin, which ships only Markdown, text, JSON, YAML, and image files. The files listed below are not in the plugin. Before you use one of them, download the full skill into its own folder and set `SKILL_DIR` and `SKILL_ROOT` to that folder in the same shell. Resolve every path in this skill that is relative to the skill directory from `$SKILL_DIR`. Do not download these files into the working directory.
-
-- `.gitignore`
-- `package.json`
-- `scripts/analyze_signals_v2.py`
-- `scripts/analyze_signals.py`
-- `scripts/build_feature_matrix.py`
-- `scripts/collect_sources.py`
-- `scripts/dedupe_utils_v2.py`
-- `scripts/dedupe_utils.py`
-- `scripts/find_contacts_v2.py`
-- `scripts/hubspot_accounts.py`
-- `scripts/jev_features.py`
-- `scripts/replay-score.play.ts`
-- `scripts/scorecard/__init__.py`
-- `scripts/scorecard/config.py`
-- `scripts/scorecard/explainer_artifacts.py`
-- `scripts/scorecard/pipeline.py`
-- `scripts/scorecard/report.py`
-- `scripts/scorecard/scorer.py`
-- `scripts/scorecard/specs.py`
-- `scripts/scoring_contract.ts`
-- `scripts/technology_evidence.py`
-- `scripts/tests/contract_check.ts`
-- `scripts/tests/test_jev_features.py`
-- `scripts/tests/test_scorecard.py`
-- `scripts/train_scorecard.py`
-
-```bash
-export SKILL_DIR="${TMPDIR:-/tmp}/deepline-skills/deepline-scoring"
-export SKILL_ROOT="$SKILL_DIR"
-mkdir -p "$SKILL_DIR"
-curl -fsSL 'https://code.deepline.com/.well-known/skills/archives/deepline-scoring.tar.gz' | tar -xzf - -C "$SKILL_DIR"
-```

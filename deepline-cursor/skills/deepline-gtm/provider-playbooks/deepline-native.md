@@ -21,7 +21,7 @@
 - **`search_contact` (Deepline Native People Search)** finds employee profiles by company or across a filtered company set. Search is free within an eligible workspace’s remaining allowance. Use `deepline describe search_contact` for the workspace’s current rate and allowance. Zero results and validation failures before provider execution are free.
 - **`company_titles`**: free. Returns every current job title available for a domain. Use before contact discovery when you want LLM-assisted ICP matching against the real title list rather than guessing keyword filters - then feed matched titles to `search_contact` via `title_lists`. See the ICP title-match pipeline pattern below.
 - **`prospector` / `enrich_contact`**: use for company-scoped prospecting and contact enrichment.
-- **`enrich_company`**: `0.98` Deepline credits per call. Use when firmographic data is required and other sources have been exhausted.
+- **`enrich_company`**: `$0.098` per call. Use when firmographic data is required and other sources have been exhausted.
 
 ## Key Behaviors
 
@@ -41,10 +41,11 @@
 
 - Free to call.
 - Input: `domain` (recommended) and/or `company_linkedin` handle. At least one is required.
+- Returns the whole roster in one call: it takes no page size or page. `page_number` and `page_size` belong to `search_contact`.
 - Output: `output.titles` - a flat string array of current job titles at the company (e.g. `["Head of Sales", "VP Engineering", "Software Engineer"]`).
 - Returns 404-category error when the company is not in the title database - handle gracefully.
 - **Primary use case:** feed `output.titles` to an LLM step with your ICP criteria. The LLM returns the subset of titles that match. Then pass those exact titles as `title_lists` to `search_contact` (the title_lists-capable contact tool), giving you real titles rather than guessed keyword patterns. See the ICP title-match pipeline below.
-- Do not use `title_filters` (boolean expressions) on the contact follow-up - use `title_lists` (verbatim roster strings) so the match is tighter. It is still not exact: re-check returned titles.
+- Do not use `title_filters` (boolean expressions) on the contact follow-up - use `title_lists` (verbatim roster strings) so the match is tighter. `title_lists` matches the whole title exactly and is case-sensitive, so pass the roster strings unchanged.
 
 ```bash
 deepline tools execute company_titles --payload '{"domain":"stripe.com"}'
@@ -69,7 +70,7 @@ deepline tools execute company_titles --payload '{"domain":"stripe.com"}'
 
 ### job_change
 
-- Preferred job-change provider. Only charges `1.96` Deepline credits when status is `moved`.
+- Preferred job-change provider. Only charges `$0.196` when status is `moved`.
 - Field names match the API exactly: `company_domain`, `professional_email`, `contact_linkedin`, etc.
   Do NOT use `email`, `linkedin`, `domain` — those are wrong field names for this operation.
 - Best coverage combo: `company_domain` + `contact_linkedin`.
@@ -83,18 +84,18 @@ deepline tools execute company_titles --payload '{"domain":"stripe.com"}'
 
 - Search a known LinkedIn profile, people at one company, or people across companies by HQ country, industry, or headcount. Company-set mode requires `experience_start_date` or `experience_start_date_new_hire` (`YYYY-MM-DD`) and nonempty `title_filters` or `title_lists`. No company domain is required in this mode.
 - Example: `{"company_location_countries":["United States"],"title_filters":[{"name":"gtm","filter":"GTM Engineer"}],"experience_start_date":"2020-01-01","page_size":10}`. This finds profiles within that date range; it does not establish the total number of GTM engineers worldwide.
-- **Standard pricing: `0.56` Deepline credits per contact returned (post-deduct, billed on success). Zero returned contacts are free. Deepline `422` schema validation errors, such as `title_lists[0].titles` not being an array, happen before provider execution and should not bill.** A `page_size: 10` call that returns 10 contacts costs `5.6` credits — keep `page_size` small (`1-3`) for targeted lookups.
+- **Standard pricing: `$0.056` per contact returned (post-deduct, billed on success). Zero returned contacts are free. Deepline `422` schema validation errors, such as `title_lists[0].titles` not being an array, happen before provider execution and should not bill.** A `page_size: 10` call that returns 10 contacts costs `$0.56` — keep `page_size` small (`1-3`) for targeted lookups.
 - Synchronous. Returns LinkedIn URLs and profile/title data only. There is no request option to reveal contact data: `professional_email`, `personal_email`, `mobile_phone`, `phone_numbers`, and `email_verified` are present in each person but always empty, and every returned profile still bills. Use `enrich_contact` / `enrich_phone` on the rows you keep.
 - Treat returned profiles as candidates to verify. It is good at surfacing plausible current people at a company, but broad title queries can still return adjacent or support roles.
-- To enrich selected results, pass the returned `linkedin_url` as `linkedin` to `enrich_contact`. Email enrichment costs `0.98` Deepline credits when a usable email is returned. Set `include_phones: true` for an additional `3.5` Deepline credits when phone data is returned: up to `4.48` Deepline credits for email plus phone. For phone-only enrichment, use `enrich_phone`, billed `3.5` Deepline credits per distinct returned number. These charges are additional to search. Redacted fields do not guarantee an available channel; this is a separate enrichment lookup, with no reveal-by-person-ID endpoint or search unlock flag in the documented API.
-- Request subsequent pages by incrementing `page_number`.
+- To enrich selected results, pass the returned `linkedin_url` as `linkedin` to `enrich_contact`. Email enrichment costs `$0.098` when a usable email is returned. Set `include_phones: true` for an additional `$0.35` when phone data is returned: up to `$0.448` for email plus phone. For phone-only enrichment, use `enrich_phone`, billed `$0.35` per distinct returned number. These charges are additional to search. Redacted fields do not guarantee an available channel; this is a separate enrichment lookup, with no reveal-by-person-ID endpoint or search unlock flag in the documented API.
 - For a company-specific search, prefer `domain` as the company anchor. Omit it when searching a company set.
 - `company_titles` returns the available current title roster at a known company for free. Select relevant titles and pass them in `title_lists`. Verify returned titles and current employment; matching can be loose.
 - `free_simple_company_search` offers free SQL company search by industry, location, headcount, founding year, name, or domain. Use its returned domains as company anchors for people search. To discover values in that company corpus, use bounded aggregates such as `SELECT industry, COUNT(*) AS n FROM companies GROUP BY industry ORDER BY n DESC LIMIT 100`. Its industry taxonomy is separate from the `search_contact` filters.
-- For other people-search filter values, inspect the `company_employee_ranges` enum in `deepline describe search_contact`. Departments accept `Leadership`, `Engineering`, `Product Management`, `Sales`, `Marketing`, `Customer Success`, `Finance`, `Accounting`, `Legal`, `Human Resources`, `Information Technology`, `Operations`, `Education`, `Other`. Seniorities accept only `Director`, `Manager`, `Senior`, `Entry`, or `Partner` and reject any other value; filter VP, C-level, founder, or owner roles with `title_filters`. Choose `company_industries` from the [supported industry list](https://deepline.com/people-search-industries.txt), such as `Software Development`. Countries use full names such as `United States` or `France`, from the [accepted country list](https://deepline.com/people-search-countries.txt); current names such as `Czechia` are mapped to the accepted spelling. The integration exposes no country autocomplete/facet endpoint. A result's `id` is regenerated on every request, even for the same profile; identify people by `linkedin_url`. Pages can come back shorter than `page_size`, and a small page can come back empty mid-results, because duplicates and bad records are dropped after the page is cut, so a short page does not mean the end. To collect a full list, use `page_size` 25 or more and keep paging until a page is empty. Free-company-search industry values are not automatically interchangeable with the people-search list.
+- For other people-search filter values, inspect the `company_employee_ranges` enum in `deepline describe search_contact`. Departments accept `Leadership`, `Engineering`, `Product Management`, `Sales`, `Marketing`, `Customer Success`, `Finance`, `Accounting`, `Legal`, `Human Resources`, `Information Technology`, `Operations`, `Education`, `Other`. Seniorities accept only `Director`, `Manager`, `Senior`, `Entry`, or `Partner` and reject any other value; filter VP, C-level, founder, or owner roles with `title_filters`. Choose `company_industries` from the [supported industry list](https://deepline.com/people-search-industries.txt), such as `Software Development`. Countries use full names such as `United States` or `France`, from the [accepted country list](https://deepline.com/people-search-countries.txt); current names such as `Czechia` are mapped to the accepted spelling. The integration exposes no country autocomplete/facet endpoint. Identify people by `linkedin_url`. Pages can come back shorter than `page_size`, and a small page can come back empty mid-results, because duplicates and bad records are dropped after the page is cut, so a short page does not mean the end. To collect a full list, use `page_size` 25 or more and keep paging, incrementing `page_number`, until a page is empty. Free-company-search industry values are not automatically interchangeable with the people-search list.
 - The upstream applies an email-domain blocklist to `domain` and can reject real companies (e.g. `asics.com`, `business.cableone.net` as "disposable email provider"). That returns `DEEPLINE_NATIVE_SEARCH_CONTACT_DOMAIN_REJECTED` (422, no charge); retry the company with `company_name` or `company_linkedin` instead of `domain`.
 - `company_name` must be at least 3 characters (upstream limit). For names like "2U", use `domain` or `company_linkedin`.
-- Prefer `title_filters` as `{name, filter}` objects. Use `title_lists` for a named list of roster titles, but it is NOT exact matching: live results include titles that merely contain a listed title (e.g. "Staff Engineer Heat Transfer Group" for "Staff Engineer"; 128 of 380 results in one run). Re-check `title` on returned rows if you need exact matches. Legacy string arrays are normalized into a single `title_lists` entry, but raw object form is clearer and more reliable.
+- Pass `title_filters` as `{name, filter}` objects. A filter matches whole words in the title, ignoring case, with no prefix, wildcard or stemming: `procure` does not match `procurement`, and `*` is not a wildcard (`procur*` does not match `procurement`). Words not separated by `OR` must all appear, in any order, and quotes do not make a phrase (`procurement manager`, `manager procurement` and `"procurement manager"` return the same people). Join alternatives with `OR` to broaden, listing each word form you want (`procurement OR procure OR purchasing`).
+- Use `title_lists` for a named list of roster titles. Each title must equal the whole current title exactly, including case (2026-12 live checks, company-set and domain searches): `["Procurement Manager"]` returns people titled exactly "Procurement Manager", not "Senior Procurement Manager", and `["procurement manager"]` or `["Manager Procurement"]` does not match "Procurement Manager". Titles in a list are ORed. A person can also match through another current role, so the returned `title` can differ from every listed title; drop those rows if you need the listed title itself. Legacy string arrays are normalized into a single `title_lists` entry, but raw object form is clearer and more reliable.
 - Best live pattern: function-specific leadership queries such as `VP Sales OR Head of Sales OR Director of Sales` or `VP Engineering OR Head of Engineering OR Director of Engineering`.
 - Risky pattern: broad executive/founder searches such as `CEO OR Founder OR Co-Founder`, which can return noisy founder-adjacent or regional-entity matches.
 - Live API `seniorities` support is narrower than our higher-level plays. Confirmed safe values: `Director`, `Manager`, `Entry`, `Senior`, `Partner`.
@@ -105,7 +106,7 @@ deepline tools execute company_titles --payload '{"domain":"stripe.com"}'
 
 ### enrich_company
 
-- Pre-reserves `0.98` Deepline credits per launch.
+- Pre-reserves `$0.098` per launch.
 - Input: domain is most reliable; linkedin also works.
 - Result is nested under `output.company.*` — not top-level.
 
@@ -128,12 +129,12 @@ Provider rules from prior live verification (the Play recipe below is not a new 
 
 - **Use `title_lists`, not `title_filters`.** `title_lists` returns holders of each title
   you pass (OR across the list). The matched titles come straight from `company_titles`,
-  so they are the company's own verbatim strings and resolve well. It is **not** exact
-  full-string matching, though: live runs return titles that only contain a listed title
-  (e.g. "Staff Engineer Heat Transfer Group" for "Staff Engineer"; 128 of 380 rows in one
-  run). If you need exact holders, drop returned rows whose `title` is not in your list.
-  `title_filters` is boolean keyword/substring matching - only reach for it when you did
-  NOT qualify against the real roster and want a broad keyword sweep.
+  so they are the company's own verbatim strings and resolve well. Matching is exact and
+  case-sensitive on the whole title, so pass the strings unchanged: a lowercased or
+  reworded title does not match the original. A person can also match through another current role,
+  so drop returned rows whose `title` is not in your list if you need the listed title.
+  `title_filters` is boolean whole-word matching (no prefix or wildcard) - only reach for
+  it when you did NOT qualify against the real roster and want a broad keyword sweep.
 - **`title_lists` is supported by `search_contact`, NOT by `prospector`.** Verified live:
   `prospector` returns `422 unexpected key 'title_lists'` - its schema only accepts
   `title_filter`/`title_filters` and `limit`. (Deepline's prospector parser does not wire
@@ -163,13 +164,13 @@ cached tool hints `company_titles`, `deeplineagent`, and
 `deepline_native_search_contact` using `deepline describe <tool-id>`.
 Do not substitute IDs based on provider names.
 
-Build `qualified-titles.play.ts` as a default-exported async function of its
-input (`import deepline from 'deepline'`, then
-`export default async function (input: { csv: string })`); top-level play code
-is rejected. Read `companies.csv` through `deepline.csv(input.csv, { required: ['domain'] })` and
-materialize the work with `deepline.dataset('companies', companies)`. Within its row
-resolver, use `deepline.tools.execute({ id, tool, input, description })` for each
-provider call, with the following steps:
+Import `definePlay` from `deepline` and default-export
+`definePlay('qualified-titles', async (ctx, input: { csv: string }) => { ... }, options)`
+in `qualified-titles.play.ts`. Read `companies.csv` with
+`ctx.csv<{ domain: string }>(input.csv, { required: ['domain'] })` and materialize the work with
+`ctx.dataset('companies', companies)`. In the row resolver, call
+`rowCtx.tools.execute({ id, tool, input, description, staleAfterSeconds: 0 })`
+using the context passed as the second argument. Run these steps for each company.
 
 1. **`titles` / `company_titles`**: pass `{ domain: row.domain }` (free).
    Extract the provider's `output.titles` using the described response contract.
@@ -242,8 +243,7 @@ channel choice or additional spend is unspecified. Add only the steps they need:
 | + phone       | `enrich_phone` on priority contacts only    | most expensive | adds phone                                       |
 
 Run the email/phone steps only on the rows the user keeps - never blanket-enrich the
-full set. (Do not quote raw provider per-credit prices to customers; surface only
-Deepline-facing cost tiers.)
+full set. Use the live Deepline price for each tier to estimate the Deepline charge.
 
 **Single-company quick check:**
 
@@ -303,25 +303,33 @@ For a custom CSV workflow, save this as `job-change.play.ts`. It keeps the origi
 operation's required payload fields.
 
 ```ts
-import deepline from 'deepline';
+import { definePlay } from 'deepline';
 
-export default async function (input: { csv: string }) {
-  const contacts = await deepline.csv(input.csv, {
-    required: ['domain', 'email'],
-  });
-  const rows = await deepline
-    .dataset('contacts', contacts)
-    .withColumn('job_change', (row) =>
-      deepline.tools.execute({
-        id: 'job_change',
-        tool: 'deepline_native_job_change',
-        input: { company_domain: row.domain, professional_email: row.email },
-        description: 'Check whether this contact changed employers.',
-      }),
-    )
-    .run({});
-  return { rows };
-}
+export default definePlay(
+  'job-change',
+  async (ctx, input: { csv: string }) => {
+    const contacts = await ctx.csv<{ domain: string; email: string }>(
+      input.csv,
+      {
+        required: ['domain', 'email'],
+      },
+    );
+    const rows = await ctx
+      .dataset('contacts', contacts)
+      .withColumn('job_change', (row, rowCtx) =>
+        rowCtx.tools.execute({
+          id: 'job_change',
+          tool: 'deepline_native_job_change',
+          input: { company_domain: row.domain, professional_email: row.email },
+          description: 'Check whether this contact changed employers.',
+          staleAfterSeconds: 0,
+        }),
+      )
+      .run({});
+    return { rows };
+  },
+  { description: 'Check contacts for employer changes.' },
+);
 ```
 
 ```bash
@@ -346,4 +354,4 @@ do not rerun, add paid enrichment, or repair the workflow just to retrieve resul
 - Do not loop finder endpoints more than 20 times — jobs that don't complete in ~5 minutes have failed.
 - Do not run `prospector` without a title filter — results will be unbounded.
 - Do not read `enrich_company` result at top level — data is nested under `output.company.*`.
-- Do not pass `company_titles` output into `title_filters` (boolean keyword expressions) - use `title_lists` (exact string arrays) on `search_contact` so the match uses the actual titles returned, not keywords derived from them (still re-check returned titles; matching is not exact). Note `prospector` does not accept `title_lists`; use `search_contact` for the matched-title step.
+- Do not pass `company_titles` output into `title_filters` (boolean keyword expressions) - use `title_lists` (exact string arrays) on `search_contact` so the match uses the actual titles returned, not keywords derived from them (matching is exact and case-sensitive, so pass the strings unchanged). Note `prospector` does not accept `title_lists`; use `search_contact` for the matched-title step.

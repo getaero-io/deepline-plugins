@@ -61,7 +61,7 @@ allowed changes; budget and stopping rule; and run, dataset, spreadsheet, and
 tab breadcrumbs.
 
 Default to one candidate and then yield. Trying multiple candidates spends
-credits and can move farther than the user intended, so first require explicit
+Deepline balance and can move farther than the user intended, so first require explicit
 authority, mutation scope, budget, and a stopping rule.
 
 Work in a durable directory: files in `/tmp` disappear along with the evidence
@@ -72,8 +72,8 @@ Tool names in this skill are starting hints. Discover the live Workspace tools
 and confirm their contracts before first use:
 
 ```bash
-deepline search "Play run dataset -> spreadsheet" --type tools
-deepline search "spreadsheet ID -> its rows and comments" --type tools
+deepline search "Play run dataset -> spreadsheet"
+deepline search "spreadsheet ID -> its rows and comments"
 deepline describe google_workspace_export_dataset
 deepline describe google_workspace_request
 ```
@@ -82,7 +82,7 @@ deepline describe google_workspace_request
 
 Run the Play with `deepline run` and keep its run ID from the receipt. When
 provider calls are involved, pilot on one or two rows before scaling, so a
-wrong payload or output shape does not waste credits across every candidate.
+wrong payload or output shape does not waste spend across every candidate.
 Preserve source and status columns: they explain why a row passed or failed.
 Then inspect the completed run and choose the durable dataset the user wants
 to review:
@@ -248,7 +248,7 @@ hypothesis, or stop.
 
 Human-stepped work produces one candidate and yields. For agent-driven work,
 record: allowed mutation surfaces; maximum candidates, elapsed time, and
-Deepline credits; minimum meaningful improvement; protected constraints and
+Deepline spend (USD); minimum meaningful improvement; protected constraints and
 slices; consecutive non-improving candidates before stopping (the plateau
 rule); and the stop-on-error policy.
 
@@ -266,22 +266,9 @@ Route expected Workspace failures:
   managed Shared Drive instead of broadening sharing.
 - `GOOGLE_WORKSPACE_EXPORT_CONFLICT`: preserve reviewer work; use a new
   operation key and tab for a genuinely new export.
-- `GOOGLE_WORKSPACE_EXPORT_BUSY` or `GOOGLE_WORKSPACE_CREATE_NOT_VISIBLE`:
+- `GOOGLE_WORKSPACE_EXPORT_BUSY` or `GOOGLE_WORKSPACE_CREATE_INCOMPLETE`:
   retry the exact request with the same operation key.
 - `INTEGRATION_CONFIG_ERROR`: report that the managed integration is not ready;
   do not ask the customer for Deepline's Google credentials.
 - Edited expectations or labels: mark the comparison stale and restart against
   the new basis rather than presenting incomparable scores.
-
-## Files to download before use
-
-This copy of the skill comes from the Claude plugin, which ships only Markdown, text, JSON, YAML, and image files. The files listed below are not in the plugin. Before you use one of them, download the full skill into its own folder and set `SKILL_DIR` and `SKILL_ROOT` to that folder in the same shell. Resolve every path in this skill that is relative to the skill directory from `$SKILL_DIR`. Do not download these files into the working directory.
-
-- `scripts/review-sheet-presentation.mjs`
-
-```bash
-export SKILL_DIR="${TMPDIR:-/tmp}/deepline-skills/deepline-plays-review"
-export SKILL_ROOT="$SKILL_DIR"
-mkdir -p "$SKILL_DIR"
-curl -fsSL 'https://code.deepline.com/.well-known/skills/archives/deepline-plays-review.tar.gz' | tar -xzf - -C "$SKILL_DIR"
-```

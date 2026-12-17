@@ -45,7 +45,7 @@ Use this response shape after checking access:
 
 Delete unavailable groups and unsupported fields from that response. A
 capability question authorizes inspection, not paid execution. Avoid a vendor
-comparison or an inventory of sources the workspace cannot use. When a
+comparison or an inventory of sources the org cannot use. When a
 requested outcome is unavailable, state the missing outcome briefly; do not
 pad the answer with unavailable provider names.
 
@@ -57,7 +57,7 @@ Create a durable task directory for contracts, observations and exports:
 WORKDIR="deepline/data/developer-signals"
 mkdir -p "$WORKDIR"
 deepline preflight --json
-deepline search "repository, package and developer profiles -> developer activity and company identity" --type tools,prebuilts
+deepline search "repository, package and developer profiles -> developer activity and company identity"
 ```
 
 Await preflight before parallel discovery. Names below are starting hints;
@@ -65,7 +65,7 @@ search and describe the live route before using it. A catalog entry or local
 source file alone is not proof of access.
 
 1. Inspect the selected tool contract, supported outputs, pricing and connection
-   status. Require usable managed/keyless access or an existing workspace
+   status. Require usable managed/keyless access or an existing org
    connection. Omit `connected: false`, `requires_connection`, rollout-denied,
    deprecated and missing routes. Missing access metadata means unknown, not
    available; compact inventory/search results may omit it.
@@ -83,10 +83,10 @@ source file alone is not proof of access.
 Discovery starting points:
 
 ```bash
-deepline search "public API URL -> JSON response" --type tools
-deepline search "Hacker News product mentions -> stories comments and authors" --type tools
-deepline search "GitHub developer profile -> LinkedIn profile and company" --type plays,tools
-deepline search "company domain -> owned GitHub repositories" --type tools
+deepline search "public API URL -> JSON response"
+deepline search "Hacker News product mentions -> stories comments and authors"
+deepline search "GitHub developer profile -> LinkedIn profile and company"
+deepline search "company domain -> owned GitHub repositories"
 ```
 
 Keep only the subset that passes these checks. Do not offer unconnected

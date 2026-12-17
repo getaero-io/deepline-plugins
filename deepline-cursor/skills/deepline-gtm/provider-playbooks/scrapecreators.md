@@ -1,6 +1,6 @@
 # ScrapeCreators Guidance
 
-Use ScrapeCreators when the research plan needs public social evidence that generic web search cannot capture well: a brand's or creator's own posts on TikTok, Instagram, YouTube, X, LinkedIn, Facebook, Threads, Bluesky, Pinterest, Twitch or Reddit; comments and transcripts; keyword and hashtag searches; and the Meta, Google, TikTok and LinkedIn ad libraries.
+Use ScrapeCreators when the research plan needs public social evidence that generic web search cannot capture well: a brand's or creator's own posts on TikTok, Instagram, YouTube, X, Facebook, Threads, Bluesky, Pinterest, Twitch or Reddit; comments and transcripts; keyword and hashtag searches; and the Meta, Google, TikTok and LinkedIn ad libraries.
 
 Pick the tool by the identifier you hold:
 
@@ -23,4 +23,4 @@ When using social profile data for SMB contact email recovery, require identity 
 
 Options that change the Deepline price: `download_media`, `get_ad_details`, `include_replies` and `allow_long_transcription` make a call several times more expensive; leave them off unless the row needs the media file, full ad creative, reply tree or a transcript longer than two minutes. `cache_max_age` returns a recent cached response at no charge when one exists.
 
-Pricing note: Deepline credit pricing for these endpoints is generated from the provider pricing metadata and rendered on the public provider pages.
+Pricing note: Deepline pricing for these endpoints is generated from the provider pricing metadata and rendered on the public provider pages.
