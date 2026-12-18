@@ -9,7 +9,7 @@
     {
       "name": "deepline",
       "description": "Find prospects, enrich contacts, research accounts and automate GTM workflows. Follow account signals like hiring, funding and company news in a daily Slack digest. Your sending platform’s unsubscribe rules apply to outreach.",
-      "version": "1.1.912",
+      "version": "1.1.913",
       "source": "./deepline",
       "category": "productivity",
       "keywords": [
