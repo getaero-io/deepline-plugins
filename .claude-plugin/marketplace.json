@@ -9,7 +9,7 @@
     {
       "name": "deepline",
       "description": "Find prospects, enrich contacts, research accounts and automate GTM workflows. Follow account signals like hiring, funding and company news in a daily Slack digest.",
-      "version": "1.1.908",
+      "version": "1.1.909",
       "source": "./deepline",
       "category": "productivity",
       "keywords": [
