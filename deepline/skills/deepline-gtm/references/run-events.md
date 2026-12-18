@@ -33,7 +33,7 @@ const page = await client.runs.logs.query(runId, {
 const count = await client.runs.logs.count(runId, page.query);
 ```
 
-Lists return flat `logs` or `events`, `page: { returnedCount, hasMore, nextCursor }`, frozen `query` criteria, and `retention: { retainedSince, retentionDays }`. Relative bounds resolve once with inclusive `since` and exclusive `until`. Frozen criteria fix the window rather than a snapshot, so newly available events may change later pages or aggregates. Start a fresh list to find late arrivals ahead of its cursor. Follow `next.page` or reuse `query` with `cursor: page.nextCursor` when `hasMore`. Criteria exclude page options and the positional log run ID, retain an event run ID, and preserve SDK Preview selection.
+Lists return flat `logs` or `events`, `page: { returnedCount, hasMore, nextCursor }`, frozen `query` criteria, and `retention: { retainedSince, retentionDays }`. Relative bounds resolve once with inclusive `since` and exclusive `until`. Frozen criteria fix the window rather than a snapshot, so newly available events may change later pages or aggregates. Start a fresh list to find late arrivals ahead of its cursor. Reuse `query` with `cursor: page.nextCursor` when `hasMore`. Criteria exclude page options and the positional log run ID, retain an event run ID, and preserve SDK Preview selection.
 
 Recorded step, level, source, attempt, and context stay together. Absent historical fields stay absent. Counts return `matchedCount` and `exact: true`. Summaries return `groups`, `groupBy`, `measures`, and an independent `page`, with `keys` and named numeric `measures` in each group. Missing keys use `{ "missing": true }`, distinct from null or `"<missing>"`.
 
@@ -45,7 +45,7 @@ HTTP uses `POST /api/v2/runs/events` with a flat body containing `operation: "li
 
 A run ID alone reads text logs. Use the returned nextCursor with --cursor for older lines. Without a run ID, or with a search flag, the command searches events. A supplied run ID narrows event search. Event search rejects --out, --failed, and --log-level.
 
-Search defaults to the last hour with newest events first and a maximum lookback of seven days. Follow the returned next.logs command for the next page. --payloads adds available event details or saved work results, not dataset rows. Text logs default to 200 lines, while compatibility event search defaults to 100 events (maximum 200), or 10 with payloads and 16 MiB. Check retention warnings. --out saves all available log lines.
+Search defaults to the last hour with newest events first and a maximum lookback of seven days. Keep the original filters and bounds. For another page, pass only the opaque cursor as a quoted --cursor argument. --payloads adds available event details or saved work results, not dataset rows. Text logs default to 200 lines, while compatibility event search defaults to 100 events (maximum 200), or 10 with payloads and 16 MiB. Check retention warnings. --out saves all available log lines.
 
 ```bash
 deepline runs logs '<run-id>'
@@ -99,7 +99,7 @@ deepline runs logs --kind log.appended --where '$.level == "error" && $.stepId =
 
 ## Retrieve results
 
-`--payloads` adds `eventPayload` details or saved `payload` results. The response identifies unavailable details. Select an exact returned `eventId` with its original `--since`/`--until` window. Events remain available for seven days, but details may have different retention. Redirecting JSON saves one page, so follow `next.logs` for compatibility search or `next.page` for structured reads. Use `--out run.log` for all text, or `runs export --format json --out results.json` for dataset rows.
+`--payloads` adds `eventPayload` details or saved `payload` results. The response identifies unavailable details. Select an exact returned `eventId` with its original `--since`/`--until` window. Events remain available for seven days, but details may have different retention. Redirecting JSON saves one page, so use the original query and its cursor to continue. Use `--out run.log` for all text, or `runs export --format json --out results.json` for dataset rows.
 
 ```bash
 deepline runs logs '<run-id>' --kind receipt.completed --payloads

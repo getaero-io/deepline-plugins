@@ -156,7 +156,7 @@ The compiler keeps this. The merge becomes `__clay.waterfall(step1, step2, ...)`
 
 How the compiler maps a vendor:
 
-- **Same vendor, if Deepline has it.** Findymail stays Findymail. `find-email-v2` is Hunter. `validate-email` is ZeroBounce. `enrich-person` is PDL. The vendor comes from the connection type, not from the action key.
+- Use the converter report to identify the supported vendor for each mapped column.
 - **Same capability.** Clay's `google-company-to-domain` is the same Google search on Serper (`serper_google_search`). The report marks it `sameCapability`.
 - **Two-step id lookup.** Dealroom and Crunchbase take their own entity ids. The column first searches by company domain, then calls the funding tool on the id. A call is skipped when its input is empty. Both vendors need the user's own key.
 - **Vendor that Deepline does not have.** The compiler picks a substitute from an ordered pool. The pool skips providers that the table already uses. An identical call reuses the result of the earlier column. A waterfall `note` says when Deepline has fewer distinct providers than Clay.
@@ -213,10 +213,9 @@ Run `deepline plays --help`. Use the extracted config as the source.
 4. `deepline search "<input you have -> result you need>"`, then `deepline describe <tool>`.
 5. If no tool fits, use `deeplineagent` with a `jsonSchema`.
 
-Common mappings: email waterfall with `validate-email` is `name-and-domain-to-email-waterfall`. A phone column is `prebuilt/person-to-phone`; it needs a name and a domain, but many Clay finders need only a LinkedIn URL.
 `use-ai` without web is `deeplineagent`. `chat-gpt-schema-mapper` is `deeplineagent` with `jsonSchema`.
 A campaign push is `instantly_add_to_campaign` or `smartlead_push_to_campaign`.
-A column with `enrich-person` as the key is often wired as a phone or email finder. Read `inputsBinding` first.
+Keep the Findymail work-email mapping for name and company domain. Leave other email finders, person-profile, phone and individual activity lookups unmapped. Do not replace them with another tool, search or AI step.
 
 **Web research columns (`use-ai` with claygent).** Use two columns: `exa_search` for retrieval and `deeplineagent` for synthesis.
 Add `research_confidence` and `research_passes` columns. Add the domain to every query. Quote the company name.

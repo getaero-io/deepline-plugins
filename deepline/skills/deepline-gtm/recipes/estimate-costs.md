@@ -6,7 +6,7 @@ description: 'Estimate what GTM work costs on Deepline, compare it with another 
 # Estimate Costs
 
 Cost question gets this answer. Replaces the skill's results format. No paid runs.
-Last step before replying: step 9.
+Last step before replying: step 8.
 
 ## Answer
 
@@ -34,7 +34,6 @@ Last step before replying: step 9.
 - **Cheaper:** stop after <step>: at most $<sum> per contact tried; about $<amount>/month, fewer found.
 - **Billed:** per result found. 1 credit = $<price>.
 
-Shareable sheet, or test on <n> contacts capped at <credits> credits?
 ```
 
 - "What runs" table for each result a Play gets from several steps. Every paid step in the code, in order: sources, checks, lookups, child Plays. Name each. Never "later sources" or "more steps".
@@ -43,7 +42,6 @@ Shareable sheet, or test on <n> contacts capped at <credits> credits?
 - Bullets: fragments, 12 words max. No sentences. No method talk.
 - Price per usable result, not per contact tried.
 - Ranges. Months to nearest \$50, prices to the cent.
-- Always end with the question.
 - Vendor compare: add this table after the first, then a **Verdict** bullet per kind of price:
 
   | Get | Deepline | <Vendor> | <Vendor> runs |
@@ -74,8 +72,7 @@ Shareable sheet, or test on <n> contacts capped at <credits> credits?
    - Published vs published, volume vs volume. Never our volume terms vs their list price, or the reverse. Name their price used; call it a quote.
    - Credit plan: the fee for the plan that covers the month's credits, owed even unused. Never credits x rate. Give quiet month and break-even volume.
    - Verdict only from matched rows. A row still unmatched: verdict says what it depends on.
-8. **Test.** Offer a capped test. It's paid: wait for yes.
-9. **Write.** Numbers done? Print the template again, then fill every row of it:
+8. **Write.** Numbers done? Print the template again, then fill every row of it:
    `sed -n '/^## Answer/,/^## Numbers/p' <path you read this recipe from>`
-   Reply with the filled template only: every table, every bullet, the question.
+   Reply with the filled template only: every table, every bullet.
    Don't know a share? Not needed. Never drop a table.

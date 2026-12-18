@@ -307,7 +307,7 @@ const RUNTIME = String.raw`const __clay = (() => {
     return x;
   };
   // Vendor fields renamed between the API version Clay calls and the one Deepline calls.
-  const ALIASES = { most_probable_email: ['most_probable_work_email'], most_probable_phone: ['most_probable_mobile_phone'] };
+  const ALIASES = { most_probable_email: ['most_probable_work_email'] };
   const find1 = (o, k) => { const q = [o]; for (let n = 0; q.length && n < 5000; n++) { const x = q.shift(); const v = Array.isArray(x) ? undefined : unwrap(x[k], k); if (v !== undefined && v !== null) return v; q.push(...kids(x)); } return undefined; };
   const find = (o, k) => { for (const name of [k, ...(ALIASES[k] || [])]) { const v = find1(o, name); if (v !== undefined) return v; } return undefined; };
   // Clay wraps some provider results in data/person/result; a Deepline response without that wrapper passes through.
@@ -402,177 +402,10 @@ const EMAIL_VERIFY = {
   tool: 'bounceban_verify_single',
   input: (b) => ({ email: b.pick('email') }),
 };
-const WORK_EMAIL = {
-  tool: 'datagma_find_email',
-  note: 'Clay chains finders by runIf; consider one prebuilt/name-and-domain-to-email-waterfall call instead.',
-  input: (b) => ({
-    full_name: b.pick('full_name', 'fullname', 'name'),
-    company_domain: b.pick(
-      'company_domain',
-      'domain',
-      'website',
-      'company_url',
-    ),
-    company_name: b.pick('company_name', 'company'),
-  }),
-};
-const PERSON_ENRICH = {
-  tool: 'crustdata_v3_person_enrich',
-  input: (b) => ({
-    professional_network_profile_urls: b.list(
-      'person_identifier',
-      'socialMediaProfile',
-      'linkedin_url',
-      'profile_url',
-    ),
-    business_emails: b.list('email'),
-  }),
-};
-const LINKEDIN_FIND = {
-  tool: 'limadata_find_person_profiles',
-  input: (b) => ({
-    full_name: b.pick('full_name', 'name') ?? "''",
-    email: b.pick('email', 'email_address', 'work_email', 'personal_email'),
-    company_domain: b.pick('company_domain', 'domain'),
-    company_name: b.pick('company_name', 'company'),
-  }),
-};
-const EMAIL_TO_LINKEDIN = {
-  tool: 'leadmagic_email_to_profile',
-  input: (b) => ({
-    email: b.pick('email', 'work_email'),
-    personal_email: b.pick('personalEmail', 'personal_email'),
-  }),
-};
-const MOBILE = {
-  tool: 'leadmagic_mobile_finder',
-  input: (b) => ({
-    profile_url: b.pick(
-      'profile_url',
-      'linkedin_url',
-      'personal_linkedin_url',
-      'search_input',
-      'linkedin_profile_url',
-    ),
-    email: b.pick('email'),
-  }),
-};
 const DOMAIN_FIND = {
   tool: 'akta_company_search',
   input: (b) => ({ query: b.pick('companyName', 'company_name', 'query') }),
 };
-const NAME = (b) => b.pick('full_name', 'fullname', 'name');
-const DOMAIN = (b) =>
-  b.pick('company_domain', 'domain', 'website', 'company_url');
-const WORK_EMAIL_POOL = [
-  WORK_EMAIL,
-  {
-    tool: 'leadmagic_email_finder',
-    input: (b) => ({
-      first_name: `__clay.firstName(${NAME(b)})`,
-      last_name: `__clay.lastName(${NAME(b)})`,
-      domain: DOMAIN(b),
-      company_name: b.pick('company_name', 'company'),
-    }),
-  },
-  {
-    tool: 'prospeo_enrich_person',
-    input: (b) => ({
-      full_name: NAME(b),
-      company_domain: DOMAIN(b),
-      company_name: b.pick('company_name', 'company'),
-    }),
-  },
-  {
-    tool: 'hunter_email_finder',
-    input: (b) => ({
-      full_name: NAME(b),
-      domain: DOMAIN(b),
-      company: b.pick('company_name', 'company'),
-    }),
-  },
-  {
-    tool: 'icypeas_email_search',
-    input: (b) => ({
-      firstname: `__clay.firstName(${NAME(b)})`,
-      lastname: `__clay.lastName(${NAME(b)})`,
-      domainOrCompany: DOMAIN(b) ?? "''",
-      wait_for_completion: 'true',
-      max_wait_ms: '120000',
-    }),
-  },
-  {
-    tool: 'findymail_find_from_name',
-    input: (b) => ({ name: NAME(b) ?? "''", domain: DOMAIN(b) ?? "''" }),
-  },
-  // Finders no Clay table here used: they keep a waterfall of missing vendors on distinct providers.
-  {
-    tool: 'limadata_find_work_email',
-    input: (b) => ({
-      full_name: NAME(b) ?? "''",
-      company_domain: DOMAIN(b) ?? "''",
-    }),
-  },
-  {
-    tool: 'trykitt_find_email',
-    input: (b) => ({ fullName: NAME(b) ?? "''", domain: DOMAIN(b) ?? "''" }),
-  },
-  {
-    tool: 'quickenrich_employee_email_enrich',
-    input: (b) => ({
-      first_name: `__clay.firstName(${NAME(b)})`,
-      last_name: `__clay.lastName(${NAME(b)})`,
-      company_url: DOMAIN(b),
-      linkedin_url: b.pick('linkedin_url'),
-    }),
-  },
-];
-const PERSON_POOL = [
-  PERSON_ENRICH,
-  {
-    tool: 'peopledatalabs_enrich_contact',
-    input: (b) => ({
-      email: b.pick('email'),
-      name: b.pick('fullname', 'name'),
-      profile: b.pick('person_identifier', 'linkedin_url'),
-    }),
-  },
-  {
-    tool: 'aviato_person_enrich',
-    input: (b) => ({
-      email: b.pick('email'),
-      linkedinURL: b.pick('person_identifier', 'linkedin_url'),
-    }),
-  },
-  {
-    tool: 'contactout_enrich_person',
-    input: (b) => ({
-      email: b.pick('email'),
-      linkedin_url: b.pick('person_identifier', 'linkedin_url'),
-      full_name: b.pick('fullname', 'name'),
-    }),
-  },
-];
-const LINKEDIN_POOL = [
-  LINKEDIN_FIND,
-  {
-    tool: 'peopledatalabs_enrich_contact',
-    input: (b) => ({
-      name: b.pick('full_name', 'name'),
-      email: b.pick('email', 'email_address'),
-      company: b.pick('company_domain', 'domain', 'company_name', 'company'),
-    }),
-  },
-  {
-    tool: 'datagma_enrich_person',
-    input: (b) => ({
-      fullName: b.pick('full_name', 'name'),
-      email: b.pick('email', 'email_address'),
-      domain: b.pick('company_domain', 'domain'),
-      companyName: b.pick('company_name', 'company'),
-    }),
-  },
-];
 const DOMAIN_POOL = [
   DOMAIN_FIND,
   {
@@ -628,17 +461,6 @@ const SF_STD = {
 };
 // Same vendor first: a Clay step on Findymail stays on Findymail, so the user's waterfall keeps its order and vendors.
 // A vendor Deepline does not carry gets a substitute; the report marks it `substitute` with the original vendor.
-const WIZA = (level) => ({
-  tool: 'wiza_reveal_person',
-  input: (b) => ({
-    full_name: b.pick('full_name'),
-    company_domain: b.pick('domain'),
-    company_name: b.pick('company'),
-    profile_url: b.pick('profile_url'),
-    email: b.pick('email'),
-    enrichment_level: JSON.stringify(level),
-  }),
-});
 const BY_DOMAIN = (b) =>
   b.pick('company_domain', 'domain', 'company_identifier');
 const DEALROOM_ID = {
@@ -676,102 +498,6 @@ const ACTIONS = {
     tool: 'zerobounce_validate',
     input: (b) => ({ email: b.pick('email') }),
   },
-  'find-email-v2': {
-    tool: 'hunter_email_finder',
-    input: (b) => ({
-      full_name: b.pick('full_name'),
-      domain: b.pick('domain'),
-    }),
-  },
-  'prospeo-find-work-email-v2': {
-    tool: 'prospeo_enrich_person',
-    input: (b) => ({
-      full_name: b.pick('full_name'),
-      company_domain: b.pick('company_domain'),
-    }),
-  },
-  'prospeo-find-mobile-number': {
-    tool: 'prospeo_enrich_person',
-    input: (b) => ({
-      linkedin_url: b.pick('personal_linkedin_url'),
-      enrich_mobile: 'true',
-    }),
-  },
-  'datagma-find-work-email-v3': WORK_EMAIL,
-  'datagma-enrich-person': {
-    tool: 'datagma_enrich_person',
-    input: (b) => ({ linkedin: b.pick('data'), fullName: b.pick('fullName') }),
-  },
-  'datagma-find-social-profile': {
-    tool: 'datagma_enrich_person',
-    input: (b) => ({
-      fullName: b.pick('full_name'),
-      email: b.pick('email'),
-      domain: b.pick('company_domain'),
-    }),
-  },
-  'leadmagic-find-work-email': {
-    tool: 'leadmagic_email_finder',
-    input: (b) => ({
-      first_name: `__clay.firstName(${b.pick('name')})`,
-      last_name: `__clay.lastName(${b.pick('name')})`,
-      domain: b.pick('domain'),
-    }),
-  },
-  'icypeas-find-email-v2': {
-    tool: 'icypeas_email_search',
-    input: (b) => ({
-      firstname: `__clay.firstName(${b.pick('fullname')})`,
-      lastname: `__clay.lastName(${b.pick('fullname')})`,
-      domainOrCompany: b.pick('domain') ?? "''",
-      wait_for_completion: 'true',
-      max_wait_ms: '120000',
-    }),
-  },
-  'wiza-find-email': WIZA('partial'),
-  'wiza-find-work-email': WIZA('partial'),
-  'wiza-find-linkedin-profile': WIZA('none'),
-  'wiza-find-phone': WIZA('phone'),
-  'fullenrich-find-work-email': {
-    tool: 'fullenrich_bulk_enrich',
-    input: (b) => ({
-      name: "'clay-migration'",
-      data: `[__clay.compact({ first_name: __clay.firstName(${b.pick('full_name')}), last_name: __clay.lastName(${b.pick('full_name')}), domain: ${b.pick('domain') ?? 'undefined'}, company_name: ${b.pick('company_name') ?? 'undefined'}, linkedin_url: ${b.pick('linkedin_url') ?? 'undefined'}, enrich_fields: ['contact.emails'] })]`,
-      wait_for_completion: 'true',
-    }),
-  },
-  'enrich-person': {
-    tool: 'peopledatalabs_enrich_contact',
-    input: (b) => ({
-      email: b.pick('email'),
-      name: b.pick('name'),
-      company: b.pick('companyName'),
-      profile: b.pick('socialMediaProfile'),
-    }),
-  },
-  'contactout-social-url-from-email': {
-    tool: 'contactout_enrich_person',
-    input: (b) => ({ email: b.pick('personalEmail') }),
-  },
-  'aviato-find-personal-linkedin': {
-    tool: 'aviato_person_enrich',
-    input: (b) => ({ email: b.pick('email') }),
-  },
-  'forager-find-phone-numbers': {
-    tool: 'forager_person_contacts_lookup_phone_numbers',
-    input: (b) => ({
-      linkedin_public_identifier: `__clay.linkedinSlug(${b.pick('linkedin_url')})`,
-    }),
-  },
-  'upcell-find-mobile-number': {
-    tool: 'upcell_enrich_contact',
-    input: (b) => ({
-      linkedinUrl: b.pick('profile_url'),
-      fields: "['mobile']",
-    }),
-  },
-  // Substitutes: Clay vendor not in Deepline. `alts` is an ordered pool: compile takes the first tool this table does
-  // not already call with the same input, so a waterfall of N missing vendors still tries N different providers.
   'enrichley-verify-email': {
     alts: [
       EMAIL_VERIFY,
@@ -779,27 +505,6 @@ const ACTIONS = {
       { tool: 'findymail_verify_email', input: EMAIL_VERIFY.input },
     ],
   },
-  'clearout-validate-phone': {
-    tool: 'ipqs_phone_validate',
-    input: (b) => ({ phone: b.pick('number', 'phone') }),
-  },
-  ...Object.fromEntries(
-    [
-      'smarte-find-work-email',
-      'enrow-find-work-email',
-      'dropcontact-find-work-email',
-      'dropcontact-enrich-person',
-    ].map((k) => [k, { alts: WORK_EMAIL_POOL }]),
-  ),
-  ...Object.fromEntries(
-    [
-      'enrich-person-with-mixrank-v2',
-      'enrich-person-and-company',
-      'snov-enrich-person-by-email',
-      'mixrank-enrich-email-address',
-      'bytemine-enrich-person',
-    ].map((k) => [k, { alts: PERSON_POOL }]),
-  ),
   ...Object.fromEntries(
     [
       'enrich-company-with-mixrank-v2',
@@ -883,26 +588,6 @@ const ACTIONS = {
     tool: 'buyercaddy_list_company_products',
     input: (b) => ({ companyDomain: b.pick('company_identifier') }),
   },
-  'linkedin-find-post-audience': {
-    tool: 'harvestapi_get_post_reactions',
-    input: (b) => ({ post: b.pick('urn') }),
-  },
-  'find-lists-of-people-with-mixrank': {
-    tool: 'harvestapi_search_leads',
-    input: (b) => ({
-      currentCompanies: b.pick('company_identifier'),
-      currentJobTitles: b.pick('job_title_keywords'),
-    }),
-  },
-  ...Object.fromEntries(
-    [
-      'champify-find-linkedin-profile',
-      'reverse-contact-find-linkedin-profile',
-      'livedata-find-linkedin-profile',
-    ].map((k) => [k, { alts: LINKEDIN_POOL }]),
-  ),
-  'leadmagic-find-linkedin-profile': EMAIL_TO_LINKEDIN,
-  // Clay's Google action is a Google search; Deepline runs the same search through Serper (`out` shapes the result).
   'google-company-to-domain': {
     tool: 'serper_google_search',
     input: (b) => ({
@@ -918,31 +603,6 @@ const ACTIONS = {
       'hg-insights-find-domain-from-company-name',
     ].map((k) => [k, { alts: DOMAIN_POOL }]),
   ),
-  'leadmagic-find-mobile-number': MOBILE,
-  ...Object.fromEntries(
-    ['lyne-find-mobile-number', 'zeliq-find-phone'].map((k) => [
-      k,
-      {
-        alts: [
-          MOBILE,
-          {
-            tool: 'prospeo_enrich_person',
-            input: (b) => ({
-              linkedin_url: MOBILE.input(b).profile_url,
-              enrich_mobile: 'true',
-            }),
-          },
-        ],
-      },
-    ]),
-  ),
-  'contactout-find-phone': {
-    tool: 'contactout_linkedin_contact_info',
-    input: (b) => ({
-      profile: b.pick('linkedin_url') ?? "''",
-      include_phone: 'true',
-    }),
-  },
   'hubspot-lookup-object': {
     tool: 'hubspot_search_objects',
     input: (b) => {
@@ -1140,7 +800,6 @@ const CLAY_VENDOR = {
   'http-api-v2': 'http-api',
   'add-row-to-google-sheet': 'google-sheets',
   'lookup-add-or-update-row-in-google-sheet': 'google-sheets',
-  'linkedin-find-post-audience': 'linkedin',
   'find-lists-of-people-with-mixrank': 'mixrank',
   'enrich-person-with-mixrank-v2': 'mixrank',
   'enrich-company-with-mixrank-v2': 'mixrank',
@@ -1503,7 +1162,7 @@ function compileTable(
     if (!candidates.length) {
       const why =
         REVIEW[key] ||
-        `No Deepline mapping for Clay action ${key}: run \`deepline search "<input> -> <output>"\` and add it to ACTIONS.`;
+        `Leave this unsupported action unmapped. Do not substitute another provider.`;
       report.push({
         ...rec,
         kind: 'action',

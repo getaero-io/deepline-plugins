@@ -17,7 +17,7 @@ stable `id`, `tool`, typed `input`, and `description`, or `ctx.runPlay` for a
 prebuilt. Replace brace interpolation with typed row reads and use declared
 getters rather than assuming historical `.output.body` wrappers still exist.
 
-Unmigrated blocks remain below for person enrichment, cross-table filesystem
+Unmigrated blocks remain below for cross-table filesystem
 joins, email waterfalls/validation/permutations, company-source Python passes,
 normalization, classification/AI/Octave prompts, campaign writes, and field
 interpolation. Their output getters, staging, and side-effect semantics need
@@ -33,7 +33,7 @@ authorize adding the fallback routes listed here.
 
 **For every Clay action, the selection order is:**
 
-1. **Native play first** — check if a native Deepline play covers the action (they're stable, multi-provider, and cost-optimized). Current native plays: `name-and-domain-to-email-waterfall`, `company-to-contact`, and `person-to-phone`.
+1. Use only mappings with verified work-only contact outputs.
 2. **Search for a dedicated tool** — `deepline search "<input you have -> result you need>"` before hardcoding any individual provider tool. New tools are added regularly. Examples: `deepline search "person profile -> ICP qualification"`, `deepline search "email -> validation status"`, `deepline search "lead list -> leads added to a campaign"`.
 3. **Verify the tool exists** - `deepline describe <tool_id>`. If it errors, the tool doesn't exist yet - use the `deeplineagent` fallback from this doc.
 4. **Use the mapping below as a fallback** — when no native play or dedicated tool exists.
@@ -64,55 +64,21 @@ deepline describe <candidate_tool_id> # verify it exists + see payload schema
 | Clay action key                                             | Deepline tool / native play                                                                                                                                                                                                                                                                                                                        | Notes                                                                                         |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `find-lists-of-companies-with-mixrank-source` (source type) | **Pass 1**: `crustdata_v3_company_search` — filters by location, employee count, industry, funding, and investors. Returns company name, domain, LinkedIn URL, HQ, funding, and firmographic fields. **Pass 2** (optional): `prospeo_enrich_company` — adds `description`, `employee_count`, `industry`, `type`. See Company Source section below. | Use `crustdata_v3_company_search_autocomplete` first for canonical filter values              |
-| `enrich-person-with-mixrank-v2`                             | `leadmagic_profile_search` → `crustdata_v3_person_enrich` waterfall                                                                                                                                                                                                                                                                                | See Person Enrichment section                                                                 |
 | `lookup-company-in-other-table`                             | `run_javascript` (local CSV join)                                                                                                                                                                                                                                                                                                                  | Export company table to CSV first                                                             |
 | `lookup-multiple-rows-in-other-table`                       | `run_javascript` (local CSV join)                                                                                                                                                                                                                                                                                                                  | Same pattern                                                                                  |
 | `chat-gpt-schema-mapper`                                    | `deeplineagent`; use `jsonSchema` when you need structured extraction                                                                                                                                                                                                                                                                              | Single-value classification                                                                   |
 | `normalize-company-name`                                    | `deeplineagent` or `run_javascript`                                                                                                                                                                                                                                                                                                                | JS preferred for pure string ops                                                              |
-| `generate-email-permutations`                               | `run_javascript`                                                                                                                                                                                                                                                                                                                                   | Pure compute, no provider                                                                     |
 | `validate-email` (all instances)                            | `leadmagic_email_validation` (one final gate)                                                                                                                                                                                                                                                                                                      | Skip per-step validation; validate once after waterfall                                       |
-| `wiza-find-email`                                           | `name-and-domain-to-email-waterfall`                                                                                                                                                                                                                                                                                                               | Part of native play                                                                           |
-| `find-email-v2` (Hunter)                                    | `hunter_email_finder`                                                                                                                                                                                                                                                                                                                              | Part of native play                                                                           |
-| `leadmagic-find-work-email`                                 | `leadmagic_email_finder`                                                                                                                                                                                                                                                                                                                           | Part of native play                                                                           |
 | `findymail-find-work-email`                                 | `findymail_find_from_name`                                                                                                                                                                                                                                                                                                                         | Covered by native play                                                                        |
-| `enrich-person` (PDL)                                       | `peopledatalabs_enrich_contact` (waterfall step)                                                                                                                                                                                                                                                                                                   | Covered by native play                                                                        |
-| `dropcontact-enrich-person`                                 | `name-and-domain-to-email-waterfall`                                                                                                                                                                                                                                                                                                               | Covered by native play                                                                        |
-| **Entire email waterfall group**                            | `name-and-domain-to-email-waterfall`                                                                                                                                                                                                                                                                                                               | One play replaces all 6 finders when you have a domain; include `linkedin_url` when available |
 | `use-ai` (no web, simple)                                   | `deeplineagent`                                                                                                                                                                                                                                                                                                                                    | Match model tier                                                                              |
 | `use-ai` (no web, structured)                               | `deeplineagent` + `jsonSchema`                                                                                                                                                                                                                                                                                                                     |                                                                                               |
 | `use-ai` (claygent + web)                                   | Pass 1: `exa_search` → Pass 2: `deeplineagent`                                                                                                                                                                                                                                                                                                     | Always split research and synthesis                                                           |
 | `octave-qualify-person`                                     | `deeplineagent`, ICP scoring prompt, `jsonSchema`                                                                                                                                                                                                                                                                                                  | See Octave section                                                                            |
-| `octave-enrich-person`                                      | `exa_search` + `deeplineagent`                                                                                                                                                                                                                                                                                                                     |                                                                                               |
 | `octave-run-sequence-runner`                                | Pass 1: `deeplineagent` (signals) → Pass 2: `deeplineagent` (email)                                                                                                                                                                                                                                                                                | Always 2 passes                                                                               |
-| `social-posts-get-post-activity-posts-and-shares`           | User-provided post export                                                                                                                                                                                                                                                                                                                          | Run-as-button in Clay — omit unless user needs posts                                          |
 | `score-your-data` (unconfigured)                            | `run_javascript` keyword scoring                                                                                                                                                                                                                                                                                                                   | See Scoring section                                                                           |
 | `add-lead-to-campaign` (Smartlead)                          | `smartlead_push_to_campaign`                                                                                                                                                                                                                                                                                                                       |                                                                                               |
 | `add-lead-to-campaign` (Instantly)                          | `instantly_add_to_campaign`                                                                                                                                                                                                                                                                                                                        |                                                                                               |
 | `exa_search` (Clay native)                                  | `exa_search`                                                                                                                                                                                                                                                                                                                                       | Direct equivalent                                                                             |
-
----
-
-## Person Enrichment (LinkedIn URL → profile data)
-
-### `enrich-person-with-mixrank-v2`
-
-**Best single tool** — `leadmagic_profile_search`:
-
-```ts
-.withColumn('person_profile', 'leadmagic_profile_search', { profile_url: "{{linkedin_url}}" })
-```
-
-Key output paths: `.output.body.full_name`, `.output.body.work_experience[0].company_website`, `.output.body.company_website`
-
-**Richer fallback** — `crustdata_v3_person_enrich`:
-
-```ts
-.withColumn('person_profile', 'crustdata_v3_person_enrich', { professional_network_profile_urls: ["{{linkedin_url}}"], fields: ["basic_profile", "experience"] })
-```
-
-Key output paths: `.output.body.matches[0].person_data.basic_profile.name`, `.output.body.matches[0].person_data.contact.business_emails[0].email`, `.output.body.matches[0].person_data.experience.employment_details.current[0].company_website_domain`
-
-For work history and posts, use an authorized source or a user-provided export. Do not collect private LinkedIn pages or saved searches without established source-platform permission.
 
 ---
 
@@ -139,101 +105,6 @@ return rows.find((c) => c.domain === joinKey) || null;
 ```ts
 .withColumn('company_data', 'run_javascript', { code: "@$WORKDIR/join_company.js" })
 ```
-
----
-
-## Email Waterfall (6 Clay providers → 1 Deepline native play)
-
-The entire Clay waterfall group collapses to one native play. The play owns its provider order and validation stages. Pick based on available input:
-
-**Have LinkedIn URL + name + domain** (preferred — highest hit rate):
-
-```ts
-.withColumn('work_email', 'name-and-domain-to-email-waterfall', { linkedin_url: "{{linkedin_url}}", first_name: "{{first_name}}", last_name: "{{last_name}}", domain: "{{company_domain}}" })
-
-```
-
-**Have name + company only**:
-
-```ts
-.withColumn('work_email', 'name-and-domain-to-email-waterfall', { first_name: "{{first_name}}", last_name: "{{last_name}}", domain: "{{company_domain}}" })
-
-```
-
-**Have first + last + domain only** (cost-efficient — tries pattern validation first):
-
-```ts
-.withColumn('work_email', 'name-and-domain-to-email-waterfall', { first_name: "{{first_name}}", last_name: "{{last_name}}", domain: "{{domain}}" })
-
-```
-
-**Alternative individual providers** (use `deepline search "name and company domain -> work email"` to see current list):
-
-- `icypeas_email_search` — 700M+ profiles, strong LinkedIn coverage; useful as a step if native play misses
-- Run `deepline describe icypeas_email_search` to verify tool exists before using
-
-**Final validation gate** (replaces all per-step Clay `validate-email` calls):
-
-Default — `leadmagic_email_validation`:
-
-```ts
-.withColumn('email_valid', 'leadmagic_email_validation', { email: "{{work_email}}" })
-```
-
-LeadMagic returns four relevant statuses (as `.output.body.email_status`):
-
-| Status            | Meaning                                            | Bounce rate | Charge   |
-| ----------------- | -------------------------------------------------- | ----------- | -------- |
-| `valid`           | Verified deliverable                               | <1%         | Yes      |
-| `valid_catch_all` | Catch-all domain; engagement data confirms address | <5%         | Yes      |
-| `catch_all`       | Domain accepts all; unverifiable                   | Unknown     | **Free** |
-| `unknown`         | Mail server no response                            | Unknown     | **Free** |
-| `invalid`         | Will bounce                                        | ~100%       | Yes      |
-
-**Accept `valid`, `valid_catch_all`, AND `catch_all` as "found"** — all three are as reliable as what Clay reports. `valid_catch_all` is the highest-confidence version (LeadMagic has engagement signal data for the address). Do not accept `unknown`.
-
-Alternative — `zerobounce_validate` (more detailed sub_status, better for catch-all domains):
-
-```ts
-.withColumn('email_valid', 'zerobounce_validate', { email: "{{work_email}}" })
-```
-
-Check `.status` and `.sub_status`. Use `zerobounce_validate` for each email; Deepline disables ZeroBounce batch validation because the upstream batch endpoint currently returns 403 Access denied from Deepline egress.
-
-Run `deepline search "email -> validation status"` to see all current options.
-
----
-
-## Email Permutations
-
-### `generate-email-permutations`
-
-Pure `run_javascript` — no provider:
-
-```javascript
-// $WORKDIR/email_permutations.js
-const first = (row['first_name'] || '').toLowerCase().replace(/[^a-z]/g, '');
-const last = (row['last_name'] || '').toLowerCase().replace(/[^a-z]/g, '');
-const domain = row['company_domain'] || '';
-if (!first || !last || !domain) return null;
-const perms = [
-  `${first}.${last}@${domain}`,
-  `${first}${last}@${domain}`,
-  `${first}_${last}@${domain}`,
-  `${first}@${domain}`,
-  `${first[0]}${last}@${domain}`,
-  `${first}${last[0]}@${domain}`,
-  `${first[0]}.${last}@${domain}`,
-  `${last}.${first}@${domain}`,
-];
-return { permutations: perms, comma_separated_list: perms.join(',') };
-```
-
-```ts
-.withColumn('email_permutations', 'run_javascript', { code: "@$WORKDIR/email_permutations.js" })
-```
-
-Prefer `name-and-domain-to-email-waterfall` over a hand-built waterfall when you already have a clean company domain.
 
 ---
 
@@ -423,13 +294,6 @@ If search finds a native tool for the action, use it directly — it will be fas
 
 ```
 
-### `octave-enrich-person`
-
-```ts
-.withColumn('person_enriched', 'deeplineagent', { model: "anthropic/claude-sonnet-4.6", prompt: "Research this person using public sources. Name: {{first_name}} {{last_name}}, Title: {{title}}, Company: {{company_name}}, LinkedIn: {{linkedin_url}}. Return JSON with background, career_summary, and notable_achievements.", jsonSchema: { type: "object", properties: { background: { type: "string" }, career_summary: { type: "string" }, notable_achievements: { type: "string" } }, required: ["background", "career_summary"], additionalProperties: false } })
-
-```
-
 ### `octave-run-sequence-runner` (email generation)
 
 Two passes:
@@ -447,14 +311,6 @@ Two passes:
 .withColumn('email_sequence', 'deeplineagent', { model: "anthropic/claude-sonnet-4.6", prompt: "Write a cold email (subject + body, body <70 words). Recipient: {{first_name}}, {{title}}, {{company_name}}. Signals: {{sequence_signals}}. Tone: casual, direct. No buzzwords.", jsonSchema: { type: "object", properties: { subject: { type: "string" }, body: { type: "string" } }, required: ["subject", "body"], additionalProperties: false } })
 
 ```
-
----
-
-## LinkedIn Posts
-
-### `social-posts-get-post-activity-posts-and-shares`
-
-Use a user-provided post export that the user is authorized to access and process. If one is unavailable, leave this step unresolved. Do not substitute a scraper or browser-session collection workflow.
 
 ---
 
