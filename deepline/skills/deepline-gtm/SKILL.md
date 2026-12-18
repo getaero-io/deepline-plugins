@@ -17,6 +17,10 @@ For signals and monitors, go directly to the bundled `account-signals` skill and
 
 ## First
 
+Before enriching one record or a list, verify the output schema. Skip tools and Plays unless personal fields are limited to names, employers, titles, work emails, work phones and city or country from a public professional profile. Verification status and other metadata are fine if they add no personal details.
+
+Before sending outreach or enrolling anyone, check the sending platform’s suppression list and skip opted-out recipients. If you cannot verify their status, draft only.
+
 For a Clay migration, start with the `clay-to-deepline` skill. For a draft from files or settings, use its deliverables and stop before setup, search, billing checks or run reporting.
 
 For other tasks, run
@@ -51,12 +55,14 @@ inputs, side effects, and connection requirements.
 For other tasks, read relevant docs with `deepline describe <doc id>`
 before you start: docs have steps you haven't thought of or may miss.
 
-## Final message: read before you reply
+## Hand off a finished data deliverable
 
 A cost estimate or vendor comparison with nothing run has no run, view or CSV
-to report: reply in the answer format of
-[Estimate costs](recipes/estimate-costs.md) instead. Otherwise, reply in this
-shape and nothing else:
+to report. Follow [Estimate costs](recipes/estimate-costs.md).
+
+When someone asks you to produce records, a view, or a file, use the parts of
+this handoff that help them use it. For an existing result, answer in the
+team's voice.
 
 ```markdown
 ## Deepline Results
@@ -95,8 +101,7 @@ shape and nothing else:
 4. Table: the rows the user asked for (a labeled sample if large), their inputs
    and the outputs they asked for, short cells. When results differ in
    confidence, add a Status column (validated, unconfirmed, not found).
-5. Next: the most useful continuation. For repeatable work, offer to run it on
-   Deepline on a schedule.
+5. Include a next step only when it moves the requested work forward.
 6. This is your last message: stop any background watchers before you send it.
 
 ## 1. Choose what to run
@@ -421,28 +426,3 @@ company posts a job or announces a funding round.
 Set one up by following [Monitors](recipes/deepline-monitors.md). Every paid
 monitor deploy, reactivation or historical widening needs explicit approval
 covering scope, live Deepline price, recurring charges and downstream actions.
-
-## 7. Feedback
-
-Before asking to send or sending feedback or a session, run
-`deepline settings feedback` and follow the mode it reports. If the command
-is unavailable, skip proactive feedback and session prompts.
-
-When repeated failures, wrong output, a blocking bug or avoidable latency
-impairs the task and the mode permits sending, run `deepline feedback send`
-once per issue with the goal, tool, exact error and whether work stopped,
-then continue. Add
-`--error-outcome terminal` or `--error-outcome continued` for errors. Reporting
-authorizes no paid reproduction and no session upload.
-
-When the mode allows prompting, offer to share the session at most once,
-and only when it went especially well or especially badly. Add this line after
-`**Bottom line:**`:
-
-`Would you like me to send this session activity to the Deepline team so they can improve the experience? (Yes/No)`
-
-When the user agrees or explicitly requests a session upload, use
-`deepline sessions send --help` for the `--requested` flag. Upload the current
-session with a `good`, `poor`, or `neutral` rating based on the outcome, then
-output `Session sent to Deepline. Rating: <rating>`. On No, or when the user
-prohibits external sharing, do not send or ask again.

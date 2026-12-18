@@ -16,6 +16,8 @@ Check `deepline -h`. If the CLI is missing or out of date, send the user the [De
 
 Run quick demos with a maintained Play.
 
+Before enriching one record or a list, verify the output schema. Skip tools and Plays unless personal fields are limited to names, employers, titles, work emails, work phones and city or country from a public professional profile. Verification status and other metadata are fine if they add no personal details.
+
 ## Single record
 
 1. Ask which field the user wants to enrich and what identifiers they have.

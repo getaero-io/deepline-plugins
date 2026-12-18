@@ -14,6 +14,10 @@ Use `/deepline-engine` to turn a business process into a Deepline Play. You defi
 
 **Opt-out.** If you appear in Deepline results, email [team@deepline.com](mailto:team@deepline.com) to request removal. For a customer’s list or campaign, contact that organization directly. To remove a record at its source, contact the provider, for example through [ContactOut’s opt-out form](https://contactout.com/optout). See our [privacy policy](https://deepline.com/privacy).
 
+**Outreach.** Your sending platform’s unsubscribe rules apply to outreach. Check its suppression list before adding recipients to a campaign and skip anyone who opted out.
+
+**AI processing.** For managed AI steps, Deepline sends the step’s prompt and selected inputs through Vercel AI Gateway to the selected model provider, such as OpenAI, Anthropic or Typesafe AI. That provider’s model writes the draft, summary or assessment you receive.
+
 ## Account signals
 
 Use `/account-signals` to follow job openings, funding rounds and company news across a list of accounts. Review changes with sources or schedule a daily Slack digest for your team. Social and developer trends use existing account or industry totals.
