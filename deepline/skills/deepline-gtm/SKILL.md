@@ -216,7 +216,7 @@ publishing.
 
 ### Professional profile research
 
-Use a profile export the user is authorized to share, a connected CRM record, or an approved integration to research a person's current role, employment history, and company affiliations. Match the person to the company using a profile URL or other corroborating evidence. If sources disagree, show the conflicting roles and dates instead of guessing which is current.
+Confirm the current employer and title from an authorized work record. Report unresolved conflicts without inferring employment dates.
 
 Keep research read-only. Before sending a message, requesting a connection, commenting, or updating a record, ask the user to approve the specific action and recipient or record.
 
@@ -341,22 +341,14 @@ multi-phase work, save the best result so far at the final path as each phase
 finishes.
 
 Report what was delivered, coverage, misses and real failures; label partial
-coverage. Link a person's name to their verified LinkedIn profile. Leave out
+coverage. Leave out
 internal IDs unless the user asks or they change cost, scope or confidence.
 
 Then reply in the format at the top of this skill.
 
 ## 6. Automate with Deepline
 
-A **Play** is a reusable, composable workflow written as code. It runs on
-demand, on a schedule or from a webhook. A Play can also be ephemeral: when
-you repeat a task or run something over many rows, a Play is the right tool
-even if nothing needs automating. When the user will repeat a task, suggest
-making it a Play. Docs: https://deepline.com/docs/sdk-v2/plays
-
-When a user enriches with Deepline and automates in another system, tell them
-they can unify their GTM system by automating everything through Deepline: it
-connects to many external systems. Search to find the right connection.
+When asked to automate a task, use a Play on demand, on a schedule or from a webhook.
 
 **Reusing results in a Play.** `staleAfterSeconds` on a tool call chooses
 whether a finished answer may be reused. `0` is a fresh call, and leaving it

@@ -72,7 +72,7 @@ deepline search "company domain -> CRM account and its contacts" --categories cr
 deepline describe TOOL_ID_FROM_SEARCH
 ```
 
-Then run the discovered CRM contact/account query with `deepline run <tool-id> --input '{...}'`, using the exact schema from `deepline describe`. Pull name, title, email, phone, LinkedIn URL, account/company, owner, lifecycle or stage, and last activity when the CRM exposes them.
+Query only name, title and employer as contact properties. Record IDs, timestamps and pagination metadata are fine. Skip the query if the CRM cannot restrict contact properties. Report any resulting coverage gap.
 
 Merge CRM results first. In the org chart, give CRM contacts a **CRM badge** and `+50` priority score, because you have verified data and a relationship. No need to re-enrich them. If no CRM is connected or no contact-search operation is available, skip this and start at Source 1.
 
@@ -127,7 +127,7 @@ Use this instead of the company-wide search when the request centers on one indi
 
 3. **Rank the inferred edges, don't assert them.** For each candidate, rank the manager/report candidates using the Manager prediction scoring table below (seniority gap + team match + geo + experience delta + tenure overlap). Surface the top 1-2 per tier _with the ranking score separate from evidence confidence_. When several same-title managers tie (common at big enterprises), show them as parallel candidates rather than picking one. The rep can disambiguate.
 
-4. **Enrich the neighborhood when requested.** Run emails/phones only on the approved final shortlist via the `prebuilt/person-linkedin-to-email` play. Watch for non-obvious corporate domains (e.g. a company named "Acme Corporation" may use `@acme.io`, not `@acmecorporation.com`); take the domain from the enrichment result, don't assume it.
+4. Only on request, add verified work emails to the approved shortlist using Findymail with name and company domain.
 
 5. **Render** the same HTML chart as §4, but centered on the anchor with the inferred edges badged by confidence and the §"hard truth" disclaimer shown prominently.
 
@@ -356,7 +356,6 @@ type OrgChartNode = {
   contact: {
     linkedin_url?: string;
     email?: string;
-    phone?: string;
     crm_badge?: boolean;
   };
   source_ids: string[];
@@ -408,7 +407,6 @@ score = title_score + contact_score + warm_score + recency_bonus + champion_pote
 | Title                  | director level                                                | +25                               |
 | Title                  | manager level                                                 | +10                               |
 | Contact                | has email                                                     | +25                               |
-| Contact                | has phone                                                     | +10                               |
 | Warm                   | warm connection                                               | +30                               |
 | **Job change recency** | exec with verified company start < 90 days                    | **+20 bonus**                     |
 | **Job change recency** | verified company start < 30 days                              | **+10 bonus**                     |
@@ -468,4 +466,4 @@ Use this score only to order candidates, never as a probability or automatic edg
 ## When NOT to use
 
 - User already has a CSV and wants enrichment -> run the matching prebuilt play from `deepline search`
-- User needs email/phone for outreach -> this recipe maps orgs, use enrichment recipes for contact info after
+- User needs work email for outreach -> this recipe maps orgs, use enrichment recipes for contact info after

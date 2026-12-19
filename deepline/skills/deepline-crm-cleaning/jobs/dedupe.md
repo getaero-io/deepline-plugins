@@ -24,12 +24,6 @@ Export `inventory`, `pair_groups`, `identity_judgments`, and `metadata`. Join pa
 
 ## Contact proposals
 
-Use `resolve-crm-contact-duplicates.play.ts`. Map `last_name` to `surname`; supply only supported fields and omit unavailable values. Keep labels out of input. Export `record_inventory`, `pairs`, `clusters`, and `metadata`.
-
-Exact identifiers and compatible names with independent birth-date, email or city corroboration retain deterministic fast paths. Cheap name, email and date checks retrieve the remaining candidate pairs. Jev judges ambiguous name compatibility and whether an email identifies an individual; these judgments support the evidence rules rather than replacing them. Recognize nicknames, reordered names, initials and transliterations without maintaining name or mailbox vocabularies. Names alone cannot establish CRM identity.
-
-Compatibility and individual-mailbox probabilities use a provisional 0.5 decision boundary. Validate the complete policy on independent deployment data; this is not a claimed 95% identity probability. Missing evidence remains unknown. Conflicting birth dates, explicit distinct decisions and rejected conflicting full names hold the proposed group. An unknown edge does not veto an otherwise supported group. Keep probabilities, effective policy and hash. `policy_json` remains accepted: lexical and date controls apply, and an explicitly supplied `shared_email_locals` exclusion remains binding. The live resolver does not use the legacy offline resolver's built-in mailbox list.
-
-Contact resolution accepts at most 5000 records and compares pairs quadratically. Both matching Plays make metered model calls and transfer supplied identity fields to the evaluation provider. Agree on cohort size, data transfer and cost limits before execution, then pilot at most two records. Repeated identical field pairs reuse one evaluation per run. `max_evaluations` defaults to 1000 unique ambiguous field pairs after fast paths and candidate filtering. Both Plays count unique candidate states incrementally before any model call and fail the whole cohort when it is exceeded; increase it only within the approved run budget. For large cohorts, design and evaluate candidate selection explicitly; arbitrary batches miss cross-batch duplicates. Neither Play performs CRM merges or establishes safe native merge behavior.
+Compare approved work records by employer and verified work email. Flag possible duplicates for manual review. Do not merge on a shared mailbox or name alone.
 
 **Complete when:** report candidate recall, decision precision and recall, group errors, and unresolved pair and record coverage separately. Accuracy claims need independent labels.

@@ -15,7 +15,7 @@ Last step before replying: step 8.
 
 | Get | Each | Month |
 | --- | --- | --- |
-| <n> <result, e.g. checked mobiles> | $<low>-<high> | $<low>-<high> |
+| <n> <result, e.g. verified work emails> | $<low>-<high> | $<low>-<high> |
 | <n> <next result> | $<price> | $<amount> |
 | Plan: <name> (<limit>) | | $<net fee> |
 
@@ -55,16 +55,13 @@ Last step before replying: step 8.
 
 ## Numbers
 
-1. **Price what they get.** Usable results: checked mobile, verified email, one alert. Guess missing volumes, say so, don't ask.
+1. **Price what they get.** Usable results: verified work email, one alert. Guess missing volumes, say so, don't ask.
 2. **Play = code, many paid steps.** `describe` shows one average only. Open code: `deepline plays get <play> --source --out ./<play>-source/`. Read each `.step`, its `tool:`, child Plays, `runIf`. `deepline describe <tool>` for each price. Checks charge on every candidate, even fails.
 3. **Anchor.** `describe` Cost is per contact tried (one row per contact, found or not). Divide by yield = per usable result. Volume work: batch Play's cost. Steps are the "What runs" table.
 4. **Yield = range.** Varies by list. Nothing better? Use:
    - Work email (name + domain): 65-85%
-   - Checked mobile (name + company or LinkedIn): 70-85%
-
-   Checked mobile: 70-85% unless you measured lower on their list. A Play's description alone (e.g. "about 60%") never moves it below 70%; mention it. Inside a Play: first source ~10-35%, main source brings total to ~55-65%, each later +5-10 points, ~85% pass the check. Assumed numbers fine; label them. Never drop a table for it.
-5. **Plan.** `deepline billing plans`: fees, included usage. Limits, top-up bonus: [deepline.com/pricing](https://deepline.com/pricing). Cheapest plan that fits. Month = fee + usage above included usage, never below the fee. Net fee row = that month minus the usage rows.
-6. **Cheaper.** Stop after early sources. Skip unneeded check. Only rows missing data. Own provider keys. Annual. Top-up.
+5. **Plan.** `deepline billing plans`: fees, included usage. Use the current plan unless the user asks for a comparison. Month = fee + usage above included usage, never below the fee. Net fee row = that month minus the usage rows.
+6. **Cheaper.** Stop after early sources. Skip unneeded check. Only rows missing data. Own provider keys.
 7. **Vendor compare.** Match what they deliver, then the kind of price.
    - Their headline price: one source or several? Checked or not? Read their docs and price pages, not just the headline.
    - One unchecked source vs our checked steps: not the same product. Match it: their source's share of usable results, their other sources for the rest, plus a check.
