@@ -2,7 +2,7 @@
 
 Deepline adds GTM skills to Claude Cowork and Claude Code. Use them to build prospect lists, enrich CSVs, research accounts, write outbound, and run Deepline workflows from Claude.
 
-The plugin is a skills bundle: it runs no local code at install. The CLI connects to your Deepline workspace. Start with `/deepline-quickstart`; `/deepline-gtm` covers most prospecting, enrichment, and Play work.
+The plugin is a skills bundle: it runs no local code at install. The CLI connects to your Deepline workspace. Start with `/deepline-quickstart`; `/deepline` covers most prospecting, enrichment, and Play work.
 
 Use `/deepline-engine` to turn a business process into a Deepline Play. You define the steps and when a record moves between them. Review the workflow before approving publication or a test run.
 

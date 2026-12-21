@@ -1,6 +1,6 @@
 ---
 name: deepline-plays
-description: 'Compatibility alias for saved /deepline-plays commands. Load deepline-gtm when explicitly invoked.'
+description: 'Compatibility alias for saved /deepline-plays commands. Load the `deepline` skill when explicitly invoked.'
 ---
 
 Set `DEEPLINE_SKIP_SELF_UPDATE=1` for every Deepline CLI command in this workflow, including examples below. Leave installation and updates to the user.
@@ -15,6 +15,6 @@ For signal workflows, use company or industry events and existing aggregate metr
 
 Check `deepline -h`. If the CLI is missing or out of date, send the user the [Deepline installation guide](https://code.deepline.com/INSTALL.md). Resume after they confirm setup.
 
-Load `deepline-gtm` and follow its guidance for the request.
-If your agent loads skills from files, read `deepline-gtm/SKILL.md` in the
+Load `deepline` and follow its guidance for the request.
+If your agent loads skills from files, read `deepline/SKILL.md` in the
 same skills directory as this file.

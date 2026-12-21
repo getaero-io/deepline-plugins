@@ -27,7 +27,7 @@ For a local review of an existing deck or supplied cards, go straight to step 3.
 
 Check the Play source before querying rows or editing the qualifier. Use ordinary prospect lists only. If the source follows individual activity or its origin is unclear, stop and ask for a prospect list.
 
-1. Load the `deepline-gtm` skill. Check `deepline auth status` and `deepline billing balance`.
+1. Load the `deepline` skill. Check `deepline auth status` and `deepline billing balance`.
 2. Find the Play to train. Read it: `deepline plays get <play> --source`. Note:
    - the dataset **table** (`storage.<play>_<dataset>`, `-` → `_`) and its **row key**;
    - a stable **person key** (LinkedIn slug);

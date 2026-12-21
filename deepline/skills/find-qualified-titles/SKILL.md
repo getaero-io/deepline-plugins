@@ -15,12 +15,12 @@ For signal workflows, use company or industry events and existing aggregate metr
 
 Check `deepline -h`. If the CLI is missing or out of date, send the user the [Deepline installation guide](https://code.deepline.com/INSTALL.md). Resume after they confirm setup.
 
-This is a recipe shortcut. It pre-selects the find-qualified-titles recipe but the **deepline-gtm governs the entire session**.
+This is a recipe shortcut. It pre-selects the find-qualified-titles recipe but the **deepline governs the entire session**.
 
 ## Execution order
 
-1. **Invoke `deepline-gtm`** using the Skill tool.
+1. **Invoke `deepline`** using the Skill tool. On an install that predates the rename it may not exist yet: then invoke `deepline-gtm`, or run `deepline skills show deepline`.
 2. **Follow the meta-skill's full routing instructions** - analyze the user's complete prompt and load every sub-doc the meta-skill tells you to. Do not skip docs just because a recipe is pre-selected.
-3. **Follow the meta-skill's routing gate for this recipe.** Read the find-qualified-titles recipe at `../deepline-gtm/recipes/find-qualified-titles.md` (relative to this file) only when that gate routes you to it. Conditional access and safety checks still apply.
+3. **Follow the meta-skill's routing gate for this recipe.** Read the find-qualified-titles recipe at `../deepline/recipes/find-qualified-titles.md` (relative to this file) only when that gate routes you to it; if that file is missing, run `deepline skills show deepline recipes/find-qualified-titles.md`. Conditional access and safety checks still apply.
 
 The recipe only covers one part of the task. The meta-skill handles everything else the user asked for.

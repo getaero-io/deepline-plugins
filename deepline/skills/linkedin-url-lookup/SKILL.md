@@ -1,6 +1,6 @@
 ---
 name: linkedin-url-lookup
-description: 'Retired. LinkedIn URL lookup is part of `deepline-gtm`. Kept only so installed CLIs that still list this skill keep syncing.'
+description: 'Retired. LinkedIn URL lookup is part of `deepline`. Kept only so installed CLIs that still list this skill keep syncing.'
 disable-model-invocation: false
 ---
 
@@ -17,4 +17,4 @@ For signal workflows, use company or industry events and existing aggregate metr
 Check `deepline -h`. If the CLI is missing or out of date, send the user the [Deepline installation guide](https://code.deepline.com/INSTALL.md). Resume after they confirm setup.
 
 This skill holds no instructions and will be removed. Load and follow the
-`deepline-gtm` skill instead.
+`deepline` skill instead.

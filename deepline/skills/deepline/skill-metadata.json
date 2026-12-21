@@ -1,0 +1,125 @@
+{
+  "title": "GTM Meta Skill",
+  "documents": {
+    "SKILL.md": {
+      "kind": "entrypoint",
+      "title": "GTM Meta Skill",
+      "tags": [
+        "gtm",
+        "router"
+      ],
+      "providers": []
+    },
+    "writing-outreach.md": {
+      "kind": "guide",
+      "title": "Writing Outreach",
+      "tags": [
+        "qualification",
+        "email",
+        "outreach"
+      ],
+      "providers": []
+    },
+    "references/clay-action-mappings.md": {
+      "kind": "reference",
+      "title": "Clay Action Mappings",
+      "tags": [
+        "reference",
+        "clay"
+      ],
+      "providers": []
+    },
+    "references/run-events.md": {
+      "kind": "reference",
+      "title": "Run Logs and Events",
+      "tags": [
+        "cli",
+        "logs",
+        "debugging"
+      ],
+      "providers": []
+    },
+    "references/monitor-operations.md": {
+      "kind": "reference",
+      "title": "Monitor Operations",
+      "tags": [
+        "reference",
+        "monitors"
+      ],
+      "providers": []
+    },
+    "recipes/estimate-costs.md": {
+      "kind": "specialized-workflow",
+      "title": "Estimate Costs",
+      "tags": [
+        "recipe",
+        "pricing",
+        "cost",
+        "estimate",
+        "comparison"
+      ],
+      "providers": []
+    },
+    "recipes/build-view.md": {
+      "kind": "specialized-workflow",
+      "title": "Build and Share a View",
+      "tags": [
+        "recipe",
+        "views",
+        "sharing",
+        "report",
+        "dashboard",
+        "html"
+      ],
+      "providers": []
+    },
+    "recipes/play-diagram-quality.md": {
+      "kind": "specialized-workflow",
+      "title": "Draw a Play Diagram",
+      "tags": [
+        "recipe",
+        "plays",
+        "authoring",
+        "diagram",
+        "validation"
+      ],
+      "providers": []
+    },
+    "references/play-diagram-quality.md": {
+      "kind": "reference",
+      "title": "Writing Inspectable Plays",
+      "tags": [
+        "plays",
+        "authoring",
+        "diagram",
+        "quality",
+        "validation"
+      ],
+      "providers": []
+    }
+  },
+  "prefixes": {
+    "references/": {
+      "kind": "reference",
+      "title": "Reference",
+      "tags": [
+        "reference"
+      ],
+      "providers": []
+    },
+    "recipes/": {
+      "kind": "specialized-workflow",
+      "title": "Recipe",
+      "tags": [
+        "recipe"
+      ],
+      "providers": []
+    }
+  },
+  "default_document": {
+    "kind": "other",
+    "title": "Document",
+    "tags": [],
+    "providers": []
+  }
+}
