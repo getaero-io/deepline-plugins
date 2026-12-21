@@ -73,6 +73,18 @@
       ],
       "providers": []
     },
+    "recipes/play-diagram-quality.md": {
+      "kind": "specialized-workflow",
+      "title": "Draw a Play Diagram",
+      "tags": [
+        "recipe",
+        "plays",
+        "authoring",
+        "diagram",
+        "validation"
+      ],
+      "providers": []
+    },
     "references/play-diagram-quality.md": {
       "kind": "reference",
       "title": "Writing Inspectable Plays",

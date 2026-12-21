@@ -10,6 +10,7 @@ Given a list of companies and an ICP in plain English, find the people who hold 
 
 ## When to use
 
+- The user asks who currently holds a particular office at the company.
 - The user asks for nuanced functions or real job titles at named companies, such as "AI leadership at Mount Sinai".
 - "Find all job titles at these companies", or "what roles exist at X".
 - "Find the marketing ops, RevOps, or Salesforce buyers at these accounts."
