@@ -27,24 +27,14 @@ replacement is claimed here. Retain their payload knowledge, but use
 retrieval. Campaign writes require explicit authority; a provider miss does not
 authorize adding the fallback routes listed here.
 
-## ⚠️ Tool Discovery Protocol — Read First
+## Tool discovery
 
-**This mapping is a starting-point reference, not a guarantee.** Deepline adds new tools, native plays, and provider integrations continuously. The right mental model:
-
-**For every Clay action, the selection order is:**
+This mapping is a starting point: Deepline adds tools, native plays, and provider integrations continuously. **For every Clay action, the selection order is:**
 
 1. Use only mappings with verified work-only contact outputs.
 2. **Search for a dedicated tool** — `deepline search "<input you have -> result you need>"` before hardcoding any individual provider tool. New tools are added regularly. Examples: `deepline search "person profile -> ICP qualification"`, `deepline search "email -> validation status"`, `deepline search "lead list -> leads added to a campaign"`.
 3. **Verify the tool exists** - `deepline describe <tool_id>`. If it errors, the tool doesn't exist yet - use the `deeplineagent` fallback from this doc.
 4. **Use the mapping below as a fallback** — when no native play or dedicated tool exists.
-
-```bash
-# Standard discovery pattern before writing any play column
-deepline search "<input you have -> result you need>"     # find current options
-deepline describe <candidate_tool_id> # verify it exists + see payload schema
-```
-
-**Why this matters:** Deepline may add a native tool for a Clay action at any time. Searching first means your script gets the better tool automatically — instead of being locked into a `deeplineagent` approximation.
 
 ---
 
@@ -263,7 +253,7 @@ Reference structured output fields in downstream passes as `{{col_name.field}}`.
 **Alternative research via exa_search** (deterministic, auditable):
 
 ```ts
-.withColumn('exa_search', 'exa_search', { query: "{{company_name}} {{company_domain}} strategic initiatives GTM 2024 2025", num_results: 5, contents: { text: true, highlights: true } })
+.withColumn('exa_search', 'exa_search', { query: "{{company_name}} {{company_domain}} strategic initiatives GTM", num_results: 5, contents: { text: true, highlights: true } })
 
 ```
 
@@ -278,14 +268,12 @@ Reference structured output fields in downstream passes as `{{col_name.field}}`.
 
 ## Octave Actions (proprietary — search for native equivalent first)
 
-Octave `ca_*` agents are proprietary Clay integrations. Before defaulting to `deeplineagent`, check whether Deepline has added a native equivalent:
+Octave `ca_*` agents are proprietary Clay integrations. Use the patterns below only when search finds no native tool:
 
 ```bash
 deepline search "person profile -> ICP qualification"
 deepline search "prospect and messaging -> generated email sequence"
 ```
-
-If search finds a native tool for the action, use it directly — it will be faster and more accurate than the `deeplineagent` fallbacks below. The patterns below are **fallbacks for when no native tool is available**.
 
 ### `octave-qualify-person`
 

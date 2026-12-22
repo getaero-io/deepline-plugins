@@ -8,14 +8,6 @@ description: "Use when finding real role-holders at known company domains from a
 Given a list of companies and an ICP in plain English, find the people who hold the matching roles, starting from each company's real title roster instead of guessed keywords. The roster is free, the ICP match is one small AI call per company, and you spend on contacts only at the end.
 
 
-## When to use
-
-- The user asks who currently holds a particular office at the company.
-- The user asks for nuanced functions or real job titles at named companies, such as "AI leadership at Mount Sinai".
-- "Find all job titles at these companies", or "what roles exist at X".
-- "Find the marketing ops, RevOps, or Salesforce buyers at these accounts."
-- Any time you would otherwise guess title keywords and miss real titles, such as "Revenue Architect" for "VP Sales" or "GTM Systems" for "Sales Ops".
-
 Do not start with a paid people search here. The roster answers "what titles exist at this company" for free; people search is for when you already know the persona and need volume.
 
 ## Inputs
