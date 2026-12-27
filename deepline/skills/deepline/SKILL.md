@@ -1,6 +1,6 @@
 ---
 name: deepline
-description: "Use Deepline to find prospects, enrich lists, research accounts, write outreach, and build or debug Plays. Use for Play diagrams and step results."
+description: "Use Deepline to query workspace tables and Play results, find prospects, enrich lists, research accounts, write outreach, and build or debug Plays. Use for Play diagrams and step results."
 ---
 
 Set `DEEPLINE_SKIP_SELF_UPDATE=1` for every Deepline CLI command in this workflow, including examples below. Leave installation and updates to the user.
@@ -29,7 +29,9 @@ publish nothing.
 
 For a Clay migration, start with the `clay-to-deepline` skill. For a draft from files or settings, use its deliverables and stop before setup, search, billing checks or run reporting.
 
-For tasks that need discovery or execution, run
+For existing workspace data, use `deepline db query` for authorized reads of workspace tables and Play datasets. Check the source and access scope before assuming a missing connection blocks the task. Business metrics defined in a connected warehouse belong in `deepline-analytics`.
+
+For tasks that need provider discovery or execution, run
 
 ```bash
 deepline billing balance && deepline search "<input you have -> result you need>"
