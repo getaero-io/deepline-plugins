@@ -26,4 +26,4 @@ Run only steps 1–3 in a Play with company domains and title criteria. Keep the
 5. For approved rows only, look up verified work email by name and company domain with Findymail. Leave misses blank.
 
 - **The AI filter is only as good as the ICP prompt.** Be specific about what is in and out.
-- For sizing a market instead of qualifying titles at named companies, follow `build-tam.md`.
+- For sizing a market instead of qualifying titles at named companies, use the `build-tam` skill.
